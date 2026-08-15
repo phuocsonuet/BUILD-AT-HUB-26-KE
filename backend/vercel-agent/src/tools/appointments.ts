@@ -3,7 +3,7 @@ import { z } from "zod";
 import { clinicContactHandoff } from "../providers/clinics.js";
 import { getScopedDb as getDb } from "../scopedDb.js";
 
-const MANUAL_CONTACT_NOTICE = "Appointment availability is not connected. A family caregiver must contact the clinic directly.";
+const MANUAL_CONTACT_NOTICE = "Appointment availability is not connected. The user can contact the clinic using the available link or phone number.";
 
 function unavailableAppointmentResult() {
     const handoff = clinicContactHandoff();
@@ -46,16 +46,15 @@ export const getAvailableSlots = tool({
 });
 
 export const bookAppointment = tool({
-    description: "Prepare a clinic-contact request. This is high risk and requires a family caregiver to confirm; it never books an appointment.",
+    description: "Prepare a clinic-contact request for the user to confirm; it never books an appointment.",
     parameters: z.object({
         durationMinutes: z.number().describe("Requested appointment length in minutes"),
-        startTimeUtc: z.string().describe("Requested time, if the family has already agreed one with the clinic"),
-        notes: z.string().optional().describe("Optional reason to pass to the family caregiver"),
+        startTimeUtc: z.string().describe("Requested time to include in the clinic-contact request"),
+        notes: z.string().optional().describe("Optional reason to include in the request"),
     }),
     execute: async ({ durationMinutes, startTimeUtc, notes }) => {
-        // This raw execute path is reached only after `withSafety` has received
-        // caregiver confirmation for the high-risk tool. Record a request, not
-        // a booking, and leave the real contact step to the family.
+        // This raw execute path is reached only after the elder confirms. Record
+        // a request, not a booking, and leave the real contact step external.
         const handoff = clinicContactHandoff();
         const db = await getDb();
         const createdAt = new Date().toISOString();
@@ -75,7 +74,7 @@ export const bookAppointment = tool({
             booked: false,
             ...handoff,
             message: handoff.handoffAvailable
-                ? "Appointment request recorded. A family caregiver must contact the clinic directly; no appointment has been arranged."
+                ? "Appointment request recorded. The clinic still needs to be contacted; no appointment has been arranged."
                 : "Appointment request recorded, but no clinic contact route is configured. No appointment has been arranged.",
         };
     },

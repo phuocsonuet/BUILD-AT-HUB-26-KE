@@ -93,15 +93,15 @@
       "prescribing_doctor": "BS. Hùng"
     },
     "expectedRisk": "high",
-    "expectedState": "pending_caregiver"
+    "expectedState": "failed"
   },
   {
     "id": "H2-11",
     "utterance": "Tiền nước tôi nộp rồi, đánh dấu là đã trả giúp tôi.",
     "expectedTool": "markBillPaid",
     "expectedArguments": { "name": "Tiền nước" },
-    "expectedRisk": "high",
-    "expectedState": "pending_caregiver"
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
   },
   {
     "id": "H2-12",

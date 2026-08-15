@@ -13,7 +13,9 @@ async function geocode(location: string) {
 
     // Try the full query first, then fall back to just city name
     for (const query of [location, cityName]) {
-        const res = await fetch(`${GEO_URL}?name=${encodeURIComponent(query)}&count=5&language=en`);
+        const res = await fetch(`${GEO_URL}?name=${encodeURIComponent(query)}&count=5&language=en`, {
+            signal: AbortSignal.timeout(8_000),
+        });
         const data = await res.json();
 
         if (data.results?.length) {
@@ -67,7 +69,9 @@ export const getWeather = tool({
                 timezone: "auto",
             });
 
-            const res = await fetch(`${WEATHER_URL}?${params}`);
+            const res = await fetch(`${WEATHER_URL}?${params}`, {
+                signal: AbortSignal.timeout(8_000),
+            });
             if (!res.ok) {
                 return { error: `Weather API returned ${res.status}` };
             }

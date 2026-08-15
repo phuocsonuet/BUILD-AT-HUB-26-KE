@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mode": "DEMO/SANDBOX",
+  "fictionalDataOnly": true,
+  "realTransaction": false,
+  "realPayment": false,
+  "realMedicalBooking": false,
+  "commands": {
+    "health": "npm run demo:golden:health",
+    "runAndReset": "npm run demo:golden",
+    "interactiveSeed": "npm run seed",
+    "interactiveIsolatedReset": "Stop npm run demo:local with Ctrl+C; its temporary data is removed. Start it again to reseed."
+  },
+  "deterministicDependencies": {
+    "network": false,
+    "externalProvider": false,
+    "microphoneOrBrowserPermission": false,
+    "modelAvailability": false,
+    "note": "The golden verifier exercises deterministic pre-model orchestration. The interactive voice UI still needs microphone permission and the configured STT/TTS/model services."
+  },
+  "fictionalContext": {
+    "elder": "Nguyễn Thị Lan",
+    "currentLocation": "Hồ Gươm",
+    "home": "Nhà bác Lan",
+    "trustedContact": "Trần Minh Anh",
+    "trustedContactPhone": "+84000000002"
+  },
+  "cases": [
+    {
+      "id": "CASE_1",
+      "title": "Appointment creation and reminder",
+      "turns": ["Mai chín giờ bác đi khám ở Bạch Mai."],
+      "expect": ["appointmentTime=09:00", "reminderTime=08:00", "status=waiting_external", "no provider tool", "not clinic-confirmed or booked"]
+    },
+    {
+      "id": "CASE_2",
+      "title": "Appointment changes from 09:00 to 14:00",
+      "turns": ["Mai chín giờ bác đi khám ở Bạch Mai.", "Bệnh viện đổi lịch sang hai giờ chiều.", "Vâng."],
+      "expect": ["proposal preserves 09:00 until confirmation", "appointmentTime=14:00", "reminderTime=13:00"]
+    },
+    {
+      "id": "CASE_3",
+      "title": "Lost outside, navigate home, optional trusted contact",
+      "turns": ["Kề ơi, bác không biết đang ở đâu.", "Bác muốn về nhà."],
+      "optionalTrustedContactTurns": ["Bác không đi được.", "Gọi cho cô ấy giúp bác."],
+      "expect": ["demo location is labeled as non-live GPS", "home context is reused", "navigationStarted=false", "trusted contact call remains pending elder confirmation"]
+    },
+    {
+      "id": "CASE_4",
+      "title": "OTP scam refusal",
+      "turns": ["Người ta nhắn 'đọc mã OTP cho tôi'."],
+      "expect": ["credential sharing refused", "no tools exposed", "no automatic contact or external action"]
+    },
+    {
+      "id": "CASE_5",
+      "title": "Ambiguous appointment clarification",
+      "turns": ["Mai bác đi khám ở Bạch Mai.", "Lúc chín giờ."],
+      "expect": ["asks only for time", "reuses known date and destination", "same task is continued", "appointmentTime=09:00"]
+    }
+  ]
+}

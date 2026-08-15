@@ -5,6 +5,8 @@ import { simpleParser } from "mailparser";
 import nodemailer from "nodemailer";
 import { getScopedDb as getDb } from "../scopedDb.js";
 
+const EMAIL_TIMEOUT_MS = 15_000;
+
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
@@ -21,6 +23,9 @@ function getImapClient() {
         secure: true,
         auth: { user: email, pass: password },
         logger: false,
+        connectionTimeout: EMAIL_TIMEOUT_MS,
+        greetingTimeout: EMAIL_TIMEOUT_MS,
+        socketTimeout: EMAIL_TIMEOUT_MS,
     });
 }
 
@@ -33,6 +38,9 @@ function getSmtpTransport() {
             user: process.env.GMAIL_EMAIL,
             pass: process.env.GMAIL_APP_PASSWORD,
         },
+        connectionTimeout: EMAIL_TIMEOUT_MS,
+        greetingTimeout: EMAIL_TIMEOUT_MS,
+        socketTimeout: EMAIL_TIMEOUT_MS,
     });
 }
 

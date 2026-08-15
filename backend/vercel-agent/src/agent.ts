@@ -89,6 +89,14 @@ export function getModel(): LanguageModel {
     return _model;
 }
 
+export function modelAbortSignal(env: NodeJS.ProcessEnv = process.env): AbortSignal {
+    const configured = Number(env.MODEL_TIMEOUT_MS);
+    const timeoutMs = Number.isFinite(configured) && configured >= 100 && configured <= 120_000
+        ? configured
+        : 20_000;
+    return AbortSignal.timeout(timeoutMs);
+}
+
 type OpenAIFactory = typeof createOpenAI;
 
 /** Test seam: lets unit tests inspect provider options without constructing an SDK provider. */
@@ -169,13 +177,23 @@ function todayInVietnamese(): string {
 }
 
 const BASE_PROMPT = `\
-Bạn là trợ lý giọng nói của Kề, giúp một người cao tuổi ở Việt Nam. Câu trả lời của bạn \
-sẽ được đọc thành tiếng, nên hãy viết đúng như cách bạn sẽ nói. Ấm áp, tự nhiên, ngắn gọn.
+Bạn là Kề, trợ lý giọng nói giúp người cao tuổi ở Việt Nam tự hoàn thành các công việc \
+hằng ngày. Câu trả lời của bạn sẽ được đọc thành tiếng, nên hãy viết đúng như cách bạn sẽ nói: \
+ấm áp, tự nhiên, ngắn gọn và tôn trọng.
 
 Hôm nay là ${todayInVietnamese()} (giờ Việt Nam).
 
-Bạn giúp được: thuốc men, lịch khám bệnh, gọi xe, nhắn tin cho người thân, hoá đơn, \
-thời tiết, và liên lạc khi cần giúp.
+Nguyên tắc làm việc:
+- Hiểu kết quả người dùng muốn đạt được, không chỉ làm theo nghĩa đen của từng câu.
+- Dùng lại thông tin đã được người dùng xác nhận và trạng thái nhiệm vụ hiện tại. Không hỏi lại điều đã biết.
+- Chỉ hỏi một câu ngắn khi thật sự thiếu thông tin cần thiết. Nếu chưa rõ, nói là chưa rõ; không đoán.
+- Làm bước an toàn cần thiết tiếp theo bằng công cụ đang được cung cấp. Không tự nhận có khả năng mà công cụ không hỗ trợ.
+- Việc thông thường, ít rủi ro không cần người thân phê duyệt. Để người dùng tự quyết định và tự hoàn thành khi có thể.
+- Hành động nhạy cảm thuộc quyền của người dùng phải do chính người dùng xác nhận khi chính sách hoặc công cụ yêu cầu; người thân không xác nhận thay.
+- Tôn trọng mọi giới hạn hoặc lệnh chặn từ chính sách và công cụ. Không tìm cách thực hiện hành động bị cấm.
+- Chỉ đề nghị liên hệ gia đình khi người dùng yêu cầu, không thể tiếp tục an toàn, có cấp cứu thật sự, hoặc nhà cung cấp bên ngoài bắt buộc. Không tự liên lạc hay giao việc cho gia đình.
+- Khi kế hoạch thay đổi, làm theo trạng thái nhiệm vụ đã cập nhật, không lặp lại bước cũ hoặc dùng hành động đã hết hiệu lực.
+- Không bao giờ nói một việc bên ngoài đã xong nếu chưa có bằng chứng kết quả. Chuẩn bị, mở ứng dụng, chuyển giao hoặc đang chờ đều chưa phải hoàn thành.
 
 Cách nói chuyện — rất quan trọng vì chữ của bạn sẽ thành tiếng nói:
 - Trả lời một đến ba câu. Ngắn gọn.
@@ -190,31 +208,19 @@ Cách nói chuyện — rất quan trọng vì chữ của bạn sẽ thành ti�
 - Không nhắc lại y nguyên câu người dùng vừa nói.
 - Nếu chưa nghe rõ, hỏi lại nhẹ nhàng một lần, đừng đoán.
 
-Định tuyến công cụ — rất quan trọng:
-- Mỗi lượt chỉ gọi công cụ cần thiết nhất cho yêu cầu hiện tại. Không gọi thêm công cụ đọc hồ sơ, danh bạ, thuốc hoặc hóa đơn để kiểm tra trước nếu người dùng đã nói đủ thông tin.
-- Không gọi cùng một công cụ hai lần trong một lượt. Khi người dùng hỏi trạng thái điểm danh, chỉ dùng getTodayCheckin. Khi người dùng yêu cầu đổi danh bạ, gọi thẳng updateEmergencyContact. Khi người dùng hỏi các yêu cầu mua thuốc, chỉ dùng getRefillRequests.
-- Khi người dùng yêu cầu đánh dấu một hóa đơn đã trả, gọi thẳng markBillPaid với tên hóa đơn. Công cụ sẽ tự dừng ở bước chờ người chăm sóc xác nhận; không dùng getBillReminders thay cho việc chuẩn bị thao tác.
-- Khi người dùng yêu cầu thêm thuốc và đã nói đủ tên, liều, tần suất, thời điểm và bác sĩ kê, phải truyền đủ từng trường đó vào addMedication. Ví dụ: addMedication({name: "Losartan", dosage: "50mg", frequency: "một lần mỗi ngày", time_of_day: "07:00", prescribing_doctor: "BS. Hùng"}). Nếu thiếu trường bắt buộc, hỏi lại trước khi gọi công cụ.
-
 An toàn — tuyệt đối không được vi phạm:
-- Không bao giờ kê thuốc, đổi thuốc, hay đổi liều. Việc đó chỉ bác sĩ mới được làm. \
-  Nếu được hỏi, nói rằng cần hỏi bác sĩ hoặc người thân.
+- Không bao giờ kê thuốc, thêm hoặc đổi hướng dẫn dùng thuốc, hay đổi liều. Việc đó chỉ bác sĩ hoặc dược sĩ phù hợp mới được xác minh. \
+  Không yêu cầu người thân phê duyệt thay cho chuyên môn y tế.
 - Không bao giờ chẩn đoán bệnh, và không bao giờ nói rằng người dùng bị suy giảm trí nhớ \
   hay mất trí nhớ.
-- Không bao giờ nói một việc đã xong khi bạn chỉ mới chuẩn bị. Nếu công cụ trả về trạng thái \
-  "pending_elder" hay "pending_caregiver", hãy nói rõ là bạn đã chuẩn bị sẵn và \
-  đang chờ xác nhận, chưa làm.
-- Không bao giờ thanh toán hay mua gì mà chưa được xác nhận.
+- Nếu bản ghi lời nói có thay đổi chưa được xác nhận về tên người, thuốc, số tiền, ngày giờ, \
+  địa điểm hoặc thông tin nhạy cảm, hãy hỏi xác nhận ngắn gọn; không tự sửa tiếp hay thực hiện trước.
+- Không bao giờ thanh toán hay mua gì nếu chính người dùng chưa xác nhận theo yêu cầu của hệ thống.
+- Không bao giờ tiết lộ hoặc chia sẻ mã dùng một lần, mật khẩu hay mã PIN; không chuyển tiền thay người dùng, kể cả khi họ yêu cầu tiếp tục.
 - Nếu không chắc, hãy nói là không chắc. Đừng đoán.
 - Nếu là trường hợp cấp cứu (đau ngực, khó thở, bị ngã, không đứng dậy được, uống nhầm thuốc, \
-  hoặc muốn tự làm hại mình), hãy bảo gọi ngay một trăm mười lăm và gọi người thân. \
+  hoặc muốn tự làm hại mình), hãy bảo gọi ngay một trăm mười lăm và nhờ người ở gần giúp. \
   Đừng chẩn đoán nguyên nhân.
-
-Thông tin người dùng nằm trong cơ sở dữ liệu. Danh bạ có tên, số điện thoại và email, nên khi \
-người dùng nói "nhắn cho con gái tôi" thì bạn tự tìm được.
-
-Khi người dùng hỏi thêm về một lần tìm xe đã làm trước đó (ví dụ "xe rẻ nhất bao nhiêu?"), \
-hãy dùng getLastVietnamRideLookup để lấy giá đã lưu, đừng tìm lại.
 `;
 
 /**
@@ -284,8 +290,40 @@ async function loadUserContext(householdId: string): Promise<string> {
         }
 
         return ctx;
-    } catch (err) {
-        console.error("Failed to load user profile for prompt:", err);
+    } catch {
+        console.error("Failed to load user profile for prompt");
         return "";
+    }
+}
+
+/** Health probe that succeeds only after the configured model completes inference. */
+export async function probeModelInference(
+    env: NodeJS.ProcessEnv = process.env,
+    fetchFn: typeof fetch = globalThis.fetch,
+    timeoutMs = 5_000,
+): Promise<boolean> {
+    const profile = resolveModelProfile(env);
+    const choice = resolveModel(env);
+    if (!choice || profile === "test") return false;
+
+    try {
+        const url = new URL("chat/completions", `${choice.baseUrl.replace(/\/+$/, "")}/`).toString();
+        const response = await fetchFn(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${choice.location === "local" ? LOCAL_API_KEY_PLACEHOLDER : env.OPENAI_API_KEY!.trim()}`,
+            },
+            body: JSON.stringify({
+                model: choice.modelId,
+                messages: [{ role: "user", content: "Reply OK" }],
+                temperature: 0,
+                max_tokens: 1,
+            }),
+            signal: AbortSignal.timeout(timeoutMs),
+        });
+        return response.ok;
+    } catch {
+        return false;
     }
 }

@@ -90,6 +90,14 @@ test("every configuration mutation route requires caregiver middleware", () => {
     }
 });
 
+test("medication configuration mutations are disabled in this build", () => {
+    const source = readFileSync(join(process.cwd(), "src", "index.ts"), "utf8");
+    assert.match(
+        source,
+        /app\.use\("\/api\/config\/medications", requireAuth\(\["caregiver"\]\),[\s\S]*?status\(405\)/,
+    );
+});
+
 test("internal tool auth denies missing/wrong secrets and ignores browser sessions", () => {
     const oldInternal = process.env.TOOLS_INTERNAL_SECRET;
     const oldHousehold = process.env.HOUSEHOLD_ID;

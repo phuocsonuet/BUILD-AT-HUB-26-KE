@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { clinicContactHandoff } from "../src/providers/clinics.js";
 import { appointmentTools, getAvailableSlots } from "../src/tools/appointments.js";
-import { RISK } from "../src/safety.js";
+import { ACTION_POLICY, RISK } from "../src/safety.js";
 
 function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
     const previous = new Map(Object.keys(vars).map((key) => [key, process.env[key]]));
@@ -22,9 +22,10 @@ function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
     }
 }
 
-test("appointment tool names and high-risk classification stay stable", () => {
+test("appointment preparation belongs to the elder and still requires confirmation", () => {
     assert.deepEqual(Object.keys(appointmentTools), ["getEventTypes", "getAvailableSlots", "bookAppointment", "getUpcomingAppointments"]);
-    assert.equal(RISK.bookAppointment, "high");
+    assert.equal(ACTION_POLICY.bookAppointment, "ELDER_CONFIRM");
+    assert.equal(RISK.bookAppointment, "medium");
 });
 
 test("availability is explicitly unavailable rather than fabricated", async () => {
@@ -69,6 +70,7 @@ test("clinic handoff actions are usable configured contacts only", () => {
         const handoff = clinicContactHandoff();
         assert.equal(handoff.handoffAvailable, true);
         assert.deepEqual(handoff.actions.map((action) => action.url), ["https://example.com/contact", "tel:0123 456 789"]);
+        assert.ok(handoff.actions.every((action) => action.audience === "both"));
         assert.ok(handoff.actions.every((action) => action.url !== "tel:"));
     });
 });

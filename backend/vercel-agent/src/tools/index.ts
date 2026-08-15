@@ -7,6 +7,7 @@ import { emailTools } from "./email.js";
 import { vietnamRideTools } from "./vietnamRides.js";
 import { pharmacyTools } from "./pharmacy.js";
 import { checkinTools } from "./checkin.js";
+import { locationTools } from "./location.js";
 import { withSafety } from "../safety.js";
 
 /** Every tool, before the safety gate. Not exported — nothing should use these raw. */
@@ -17,6 +18,7 @@ const rawTools = {
     ...billTools,
     ...checkinTools,
     ...pharmacyTools,
+    ...locationTools,
 
     // External APIs
     ...weatherTools,

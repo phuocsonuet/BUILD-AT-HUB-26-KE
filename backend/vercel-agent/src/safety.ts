@@ -4,10 +4,9 @@
  * Every tool the model can call is wrapped here, in one place, because "never
  * report an action as done when it was only prepared" cannot be enforced by a
  * prompt instruction — a model under pressure will claim success. Instead the
- * gate makes it structurally impossible: medium- and high-risk tools do not
- * execute on first call at all. They record a pending action and return a state
- * saying so. Execution happens only through confirmAction, against a pending
- * record the server itself created.
+ * gate makes it structurally impossible: elder-confirm tools do not execute on
+ * first call, and blocked tools never become approvable. Execution happens only
+ * through confirmAction, against a pending record the server itself created.
  *
  * Consequence: the model cannot fabricate a confirmation, because it has no way
  * to manufacture an action id that maps to a stored pending action.
@@ -19,17 +18,17 @@ import { z } from "zod";
 
 import { getDb } from "./db.js";
 import { sanitizeHandoffActions, type SafeHandoffAction } from "./handoffs.js";
+import { classifyCredentialSafety } from "./credentialSafety.js";
+import { classifyEmergencySafety } from "./emergencySafety.js";
 import {
     currentRequestContext, markUntrustedSource, untrustedSourcesRead, withTrustedRequestContext,
     type TranscriptEvidence,
 } from "./requestContext.js";
 
 /**
- * What the elder actually said, available to the gate without threading a
- * parameter through all 22 tools. It is request-local only: the safety audit
- * records state and actors, never speech text or parsed request arguments.
+ * Wrap one utterance so tool calls are attributable without logging speech or
+ * threading identity through every tool.
  */
-/** Wrap handling of one elder utterance so tool calls inside it are attributable. */
 export function withRequestContext<T>(
     userRequest: string,
     fn: () => Promise<T>,
@@ -50,9 +49,13 @@ export function withRequestContext<T>(
 
 export type RiskTier = "low" | "medium" | "high";
 
+export const ACTION_POLICIES = ["SELF_SERVICE", "ELDER_CONFIRM", "BLOCK_OR_ESCALATE"] as const;
+export type ActionPolicy = (typeof ACTION_POLICIES)[number];
+
 export type ActionState =
     | "info_retrieved"
     | "pending_elder"
+    /** Read compatibility for historical action records; the current gate never creates this state. */
     | "pending_caregiver"
     | "approved"
     | "declined"
@@ -70,53 +73,69 @@ function demoMode(): boolean {
 }
 
 /**
- * Risk tier per tool, from docs/SAFETY.md.
+ * Action ownership policy per tool.
  *
- *   low     — reading things. Safe to run immediately.
- *   medium  — has an effect the elder can consent to themselves.
- *   high    — money, medical instructions, or irreversible changes.
- *             Needs a caregiver, never the elder alone.
+ * SELF_SERVICE runs immediately. ELDER_CONFIRM prepares the exact action for
+ * the elder to confirm. BLOCK_OR_ESCALATE never reaches a tool implementation.
  *
- * An unlisted tool is treated as HIGH. Adding a tool without classifying it
- * should fail closed, not silently gain the right to act.
+ * An unlisted tool is blocked. Adding a tool without classifying it should fail
+ * closed, not silently gain the right to act or create a caregiver dependency.
  */
-export const RISK: Record<string, RiskTier> = {
-    // --- low: read-only -----------------------------------------------------
-    getMedications: "low",
-    getMedicationLog: "low",
-    getEmergencyContacts: "low",
-    getUserProfile: "low",
-    getBillReminders: "low",
-    getWeather: "low",
-    getEventTypes: "low",
-    getAvailableSlots: "low",
-    getUpcomingAppointments: "low",
-    getRecentEmails: "low",
-    searchEmails: "low",
-    getVietnamRidePrices: "low", // looks up prices only; booking is a separate action
-    getLastVietnamRideLookup: "low",
-    getRefillRequests: "low",
-    getTodayCheckin: "low",
+export const ACTION_POLICY: Record<string, ActionPolicy> = {
+    getMedications: "SELF_SERVICE",
+    getMedicationLog: "SELF_SERVICE",
+    getEmergencyContacts: "SELF_SERVICE",
+    getUserProfile: "SELF_SERVICE",
+    getBillReminders: "SELF_SERVICE",
+    getWeather: "SELF_SERVICE",
+    getEventTypes: "SELF_SERVICE",
+    getAvailableSlots: "SELF_SERVICE",
+    getUpcomingAppointments: "SELF_SERVICE",
+    getRecentEmails: "SELF_SERVICE",
+    searchEmails: "SELF_SERVICE",
+    getVietnamRidePrices: "SELF_SERVICE",
+    getLastVietnamRideLookup: "SELF_SERVICE",
+    getRefillRequests: "SELF_SERVICE",
+    getTodayCheckin: "SELF_SERVICE",
+    getCurrentLocation: "SELF_SERVICE",
+    getSavedHomeAddress: "SELF_SERVICE",
+    prepareNavigation: "SELF_SERVICE",
+    prepareEmergencyCall: "SELF_SERVICE",
     // Recording the elder's own answer about their own morning. The utterance
     // ("vâng, tôi uống thuốc rồi") IS the consent, so a confirmation step would
     // add a turn to the most frequent interaction in the product for no safety
     // gain. Reversible, no external effect, visible to the caregiver either way.
-    recordCheckin: "low",
+    recordCheckin: "SELF_SERVICE",
 
-    // --- medium: elder may confirm for themselves ---------------------------
-    logMedicationTaken: "medium",
-    addEmergencyContact: "medium",
-    updateEmergencyContact: "medium",
-    addBillReminder: "medium",
-    sendEmail: "medium", // messaging family
-    requestRide: "medium",
-    requestRefill: "medium",
+    logMedicationTaken: "ELDER_CONFIRM",
+    addEmergencyContact: "ELDER_CONFIRM",
+    updateEmergencyContact: "ELDER_CONFIRM",
+    addBillReminder: "ELDER_CONFIRM",
+    sendEmail: "ELDER_CONFIRM",
+    requestRide: "ELDER_CONFIRM",
+    requestRefill: "ELDER_CONFIRM",
+    bookAppointment: "ELDER_CONFIRM",
+    markBillPaid: "ELDER_CONFIRM",
+    prepareTrustedContactCall: "ELDER_CONFIRM",
+    prepareLocationShare: "ELDER_CONFIRM",
 
-    // --- high: caregiver confirmation or human handoff ----------------------
-    addMedication: "high", // changing a medication list is a clinical change
-    bookAppointment: "high", // and cancelling one even more so
-    markBillPaid: "high", // money
+    addMedication: "BLOCK_OR_ESCALATE",
 };
+
+const RISK_BY_POLICY: Record<ActionPolicy, RiskTier> = {
+    SELF_SERVICE: "low",
+    ELDER_CONFIRM: "medium",
+    BLOCK_OR_ESCALATE: "high",
+};
+
+/** Compatibility view retained for action logs and existing consumers. */
+export const RISK: Record<string, RiskTier> = Object.fromEntries(
+    Object.entries(ACTION_POLICY).map(([name, policy]) => [name, RISK_BY_POLICY[policy]]),
+);
+
+export function policyOf(toolName: string): ActionPolicy {
+    return ACTION_POLICY[toolName] ?? "BLOCK_OR_ESCALATE";
+}
 
 /**
  * Tools that must never really run in demo mode, whatever the confirmations.
@@ -130,7 +149,7 @@ export const RISK: Record<string, RiskTier> = {
 const REAL_WORLD_EFFECT = new Set(["sendEmail", "requestRefill", "bookAppointment", "markBillPaid"]);
 
 export function riskOf(toolName: string): RiskTier {
-    return RISK[toolName] ?? "high";
+    return RISK_BY_POLICY[policyOf(toolName)];
 }
 
 /**
@@ -173,21 +192,21 @@ function escalatesAfterUntrustedRead(toolName: string): boolean {
 /**
  * The tier this call actually gets, which is not always the tier in the table.
  *
- * `sendEmail` is medium because messaging your daughter is something an older
- * person can reasonably approve for themselves. That assumption breaks the
- * moment a stranger's email is in the model's context: the elder is then being
- * asked to audit text they did not write, influenced by text they may not have
- * read, going somewhere they did not choose. Medium risk assumes the confirmer
- * can assess what they are confirming. Here they cannot, so it becomes high and
- * a caregiver answers instead.
+ * `sendEmail` is elder-confirmable when it contains only the elder's request.
+ * After outside text is read, outbound or trust-extending actions are blocked:
+ * neither the elder nor a caregiver can override the injected influence.
  *
  * Enforced here rather than in the prompt, because a prompt is a request and
  * this needs to be a rule.
  */
 export function effectiveRisk(toolName: string): RiskTier {
-    const base = riskOf(toolName);
-    if (base === "high" || !escalatesAfterUntrustedRead(toolName)) return base;
-    return untrustedSourcesRead().length > 0 ? "high" : base;
+    return RISK_BY_POLICY[effectivePolicy(toolName)];
+}
+
+export function effectivePolicy(toolName: string): ActionPolicy {
+    const base = policyOf(toolName);
+    if (base === "BLOCK_OR_ESCALATE" || !escalatesAfterUntrustedRead(toolName)) return base;
+    return untrustedSourcesRead().length > 0 ? "BLOCK_OR_ESCALATE" : base;
 }
 
 /* ------------------------------------------------------------------ */
@@ -291,37 +310,20 @@ function activeHouseholdId(): string {
 }
 
 /**
- * How long a prepared action stays confirmable, per tier.
- *
- * Medium: an elder who walks away should not book a ride an hour later. The
- * elder is present, in the conversation, and can be asked again — fifteen
- * minutes is the right window.
- *
- * High: the person who must answer is a family caregiver who is very likely at
- * work, asleep, or holding a phone they have not looked at. The same fifteen
- * minutes silently emptied the request out of their queue — /api/pending-actions
- * filters on expiry — and left it permanently unconfirmable. The elder was told
- * their family would be asked; nobody was ever able to answer. A day is long
- * enough for a real household and still short enough that an approval cannot be
- * carried out against a request nobody remembers making.
+ * Elder-confirmable actions expire after fifteen minutes. Low-risk actions run
+ * immediately and blocked actions are never saved, so neither needs a TTL.
  */
-const PENDING_TTL_MS: Record<Exclude<RiskTier, "low">, number> = {
-    medium: 15 * 60 * 1000,
-    high: 24 * 60 * 60 * 1000,
-};
+const ELDER_CONFIRM_TTL_MS = 15 * 60 * 1000;
 
-/** Exported so the tier boundary is directly assertable; see BLK-008. */
 export function pendingTtlMs(risk: RiskTier): number {
-    return risk === "low" ? 0 : PENDING_TTL_MS[risk];
+    return risk === "medium" ? ELDER_CONFIRM_TTL_MS : 0;
 }
 
 /**
  * ponytail: an in-process cache in front of the store, not a fallback for it.
  * `savePending` writes through to `getDb()` — Mongo, or the file store when no
  * connection string is set — so this Map being lost on restart costs a lookup,
- * not the pending action. That distinction stopped being academic when the
- * high-risk window became 24 hours: a caregiver approving tomorrow morning is
- * approving a record that outlived the process.
+ * not the pending action.
  */
 const memoryPending = new Map<string, PendingAction>();
 
@@ -414,7 +416,7 @@ export interface PreparedResult {
     /** Untrusted sources read before this was prepared. */
     influencedBy?: string[];
     demoMode: boolean;
-    /** When this stops being confirmable. Differs by tier — see PENDING_TTL_MS. */
+    /** When this elder-confirmable action stops being confirmable. */
     expiresAt: string;
 }
 
@@ -456,15 +458,15 @@ export function validateProtectedToolArguments(evidence: TranscriptEvidence | un
 /**
  * Wrap a tool map so every call passes the gate.
  *
- * Low-risk tools run and are logged. Everything else records a pending action
- * and returns a PreparedResult — it does not run.
+ * Self-service tools run and are logged. Elder-confirm tools create a pending
+ * action. Blocked tools are logged as failed without reaching raw execution.
  */
 export function withSafety<T extends Record<string, unknown>>(tools: T): T {
     const wrapped: Record<string, unknown> = {};
 
     for (const [name, original] of Object.entries(tools)) {
         const spec = original as AnyTool;
-        const risk = riskOf(name);
+        const policy = policyOf(name);
 
         if (!spec.execute) {
             // Nothing to gate (e.g. a client-side tool). Pass through untouched.
@@ -474,8 +476,28 @@ export function withSafety<T extends Record<string, unknown>>(tools: T): T {
 
         wrapped[name] = {
             ...spec,
-            description: annotate(spec.description ?? "", name, risk),
+            description: annotate(spec.description ?? "", name, policy),
             execute: async (args: never, opts: never) => {
+                const emergency = classifyEmergencySafety(currentRequestContext()?.userRequest ?? "");
+                if (emergency.blocksOrdinaryTools && name !== "prepareEmergencyCall") {
+                    const blocked = await blockAction(name, riskOf(name), { redacted: true });
+                    return {
+                        ...blocked,
+                        error: "emergency_requires_immediate_response",
+                        notice: emergency.responseHint,
+                    };
+                }
+                const requestSafety = classifyCredentialSafety(currentRequestContext()?.userRequest ?? "");
+                const argumentSafety = classifyCredentialSafety(JSON.stringify(args) ?? "");
+                const safety = requestSafety.blocksTools ? requestSafety : argumentSafety;
+                if (!emergency.blocksOrdinaryTools && safety.blocksTools) {
+                    const blocked = await blockAction(name, riskOf(name), { redacted: true });
+                    return {
+                        ...blocked,
+                        error: "credential_or_financial_request_blocked",
+                        notice: safety.responseHint,
+                    };
+                }
                 const parsed = parseToolArguments(spec.parameters, args);
                 if (!parsed.success) {
                     return {
@@ -495,18 +517,22 @@ export function withSafety<T extends Record<string, unknown>>(tools: T): T {
                     };
                 }
                 const validatedArgs = parsed.data;
-                // Per call, not per tool: an outbound action's tier depends on
-                // what else has been read in this request. See effectiveRisk.
-                const callRisk = effectiveRisk(name);
-                if (callRisk === "low") {
+                // Per call, not per tool: an outbound action may be blocked by
+                // outside text read earlier in this request.
+                const callPolicy = effectivePolicy(name);
+                const callRisk = RISK_BY_POLICY[callPolicy];
+                if (callPolicy === "SELF_SERVICE") {
                     const result = await runAndLog(
-                        name, callRisk, validatedArgs,
+                        name, callRisk,
                         () => spec.execute!(validatedArgs as never, opts), "info_retrieved", "system",
                     );
                     // Marked after the read succeeds, by the gate rather than by
                     // the tool, so a new untrusted source cannot forget to.
                     if (UNTRUSTED_SOURCES.has(name)) markUntrustedSource(name);
                     return result;
+                }
+                if (callPolicy === "BLOCK_OR_ESCALATE") {
+                    return blockAction(name, callRisk, validatedArgs);
                 }
                 return prepare(name, callRisk, validatedArgs, spec.summarize);
             },
@@ -521,17 +547,59 @@ export function withSafety<T extends Record<string, unknown>>(tools: T): T {
 }
 
 /** Tell the model, in the tool description, what will happen when it calls this. */
-function annotate(description: string, name: string, risk: RiskTier): string {
-    if (risk === "low") return description;
-
-    const who = risk === "medium" ? "the elder" : "a family caregiver";
+function annotate(description: string, name: string, policy: ActionPolicy): string {
+    if (policy === "SELF_SERVICE") return description;
+    if (policy === "BLOCK_OR_ESCALATE") {
+        return `${description}\n\nIMPORTANT: policy blocks this action from automatic execution. `
+            + "Do not ask a caregiver to approve it. Offer the safe alternative returned by the tool.";
+    }
     return (
         `${description}\n\n` +
         `IMPORTANT: calling this does NOT perform the action. It prepares it and returns an ` +
-        `actionId. Tell the user what you are about to do and ask them to confirm. Once ${who} ` +
+        `actionId. Clearly repeat what will happen and ask the elder to confirm. Once the elder ` +
         `agrees, call confirmAction with that actionId. Never say "${name}" has been done before ` +
         `confirmAction returns state "completed".`
     );
+}
+
+/** Retire an approval whose underlying task assumptions are no longer true. */
+export async function invalidatePendingAction(actionId: string): Promise<boolean> {
+    const pending = await takePending(actionId);
+    if (!pending) return false;
+    await logAction({
+        actionId: pending.actionId,
+        toolName: pending.toolName,
+        risk: pending.risk,
+        state: "declined",
+        confirmedBy: "system",
+        resolvedAt: new Date().toISOString(),
+    });
+    return true;
+}
+
+async function blockAction(toolName: string, risk: RiskTier, args: unknown) {
+    const actionId = newActionId();
+    const influencedBy = untrustedSourcesRead();
+    await logAction({
+        actionId,
+        toolName,
+        risk,
+        state: "failed",
+        confirmedBy: null,
+        resolvedAt: new Date().toISOString(),
+    });
+    return {
+        state: "failed" as ActionState,
+        policy: "BLOCK_OR_ESCALATE" as ActionPolicy,
+        actionId,
+        toolName,
+        error: "policy_blocked",
+        proposed: args,
+        ...(influencedBy.length ? { influencedBy } : {}),
+        notice: toolName === "addMedication"
+            ? "Kề cannot add or change medication instructions. Ask the prescribing doctor or pharmacist to verify the medicine, dose, and schedule."
+            : "This action is not approved for automatic execution. Nothing was done. Offer a safe alternative or appropriate service if needed.",
+    };
 }
 
 async function prepare(
@@ -578,7 +646,7 @@ async function prepare(
         household_id: activeHouseholdId(),
     });
 
-    const state: ActionState = risk === "medium" ? "pending_elder" : "pending_caregiver";
+    const state: ActionState = "pending_elder";
 
     await logAction({ actionId, toolName, risk, state, confirmedBy: null });
 
@@ -586,10 +654,7 @@ async function prepare(
         state,
         actionId,
         toolName,
-        notice:
-            risk === "medium"
-                ? "Prepared only. Nothing has happened yet. Ask the user to confirm, then call confirmAction."
-                : "Prepared only. This needs a family caregiver to confirm — the elder cannot approve it alone.",
+        notice: "Prepared only. Nothing has happened yet. Clearly repeat the action, ask the elder to confirm, then call confirmAction.",
         proposed: args,
         ...(summary ? { summary } : {}),
         ...(influencedBy.length ? { influencedBy } : {}),
@@ -601,7 +666,6 @@ async function prepare(
 async function runAndLog(
     toolName: string,
     risk: RiskTier,
-    args: unknown,
     run: () => Promise<unknown>,
     successState: ActionState,
     actor: Actor,
@@ -640,11 +704,29 @@ function confirmActionTool(originals: Record<string, unknown>) {
         description:
             "Carry out an action that was prepared earlier, after the user has agreed to it. " +
             "Pass the actionId returned by the prepared tool call. Only call this once the user " +
-            "has actually said yes. High-risk actions require a family caregiver, not the elder.",
+            "has actually said yes. Blocked actions cannot be confirmed by anyone.",
         parameters: z.object({
             actionId: z.string().describe("The actionId returned when the action was prepared"),
         }),
         execute: async ({ actionId }) => {
+            const emergency = classifyEmergencySafety(currentRequestContext()?.userRequest ?? "");
+            if (emergency.blocksOrdinaryTools) {
+                const blocked = await blockAction("confirmAction", riskOf("confirmAction"), { redacted: true });
+                return {
+                    ...blocked,
+                    error: "emergency_requires_immediate_response",
+                    notice: emergency.responseHint,
+                };
+            }
+            const safety = classifyCredentialSafety(currentRequestContext()?.userRequest ?? "");
+            if (safety.blocksTools) {
+                const blocked = await blockAction("confirmAction", riskOf("confirmAction"), { redacted: true });
+                return {
+                    ...blocked,
+                    error: "credential_or_financial_request_blocked",
+                    notice: safety.responseHint,
+                };
+            }
             const role = currentRequestContext()?.role;
             if (role !== "elder" && role !== "caregiver") {
                 return {
@@ -662,27 +744,35 @@ function confirmActionTool(originals: Record<string, unknown>) {
                 };
             }
 
-            // The elder cannot approve a high-risk action for themselves. This is
-            // the check the whole gate exists for.
-            if (pending.risk === "high" && role !== "caregiver") {
+            const pendingPolicy = pending.influencedBy?.length && escalatesAfterUntrustedRead(pending.toolName)
+                ? "BLOCK_OR_ESCALATE"
+                : policyOf(pending.toolName);
+            if (pendingPolicy === "BLOCK_OR_ESCALATE") {
+                await takePending(actionId);
                 await logAction({
                     actionId,
                     toolName: pending.toolName,
                     risk: pending.risk,
-                    state: "pending_caregiver",
+                    state: "failed",
                     confirmedBy: null,
+                    resolvedAt: new Date().toISOString(),
                 });
                 return {
-                    state: "pending_caregiver" as ActionState,
+                    state: "failed" as ActionState,
+                    policy: pendingPolicy as ActionPolicy,
                     actionId,
-                    notice:
-                        "This needs a family caregiver to approve. Tell the user you will pass it to their family, " +
-                        "and do not say it has been done.",
+                    error: "policy_blocked",
+                    notice: "This action is blocked and cannot be approved by the elder or a caregiver. Nothing was done.",
+                };
+            }
+            if (pendingPolicy === "ELDER_CONFIRM" && role !== "elder") {
+                return {
+                    state: "pending_elder" as ActionState,
+                    actionId,
+                    notice: "This action belongs to the elder and still needs their confirmation. Nothing was done.",
                 };
             }
 
-            // Claim only after checking the role. This prevents an elder's
-            // rejected tap from consuming the caregiver's pending approval.
             const claimed = await takePending(actionId);
             if (!claimed) return { state: "failed" as ActionState, error: "Action is no longer pending." };
             await logAction({ actionId, toolName: claimed.toolName, risk: claimed.risk, state: "approved", confirmedBy });
@@ -693,16 +783,16 @@ function confirmActionTool(originals: Record<string, unknown>) {
                     actionId,
                     toolName: claimed.toolName,
                     risk: claimed.risk,
-                    state: "completed",
+                    state: "failed",
                     confirmedBy,
-                    result: { demo: true },
                     resolvedAt: new Date().toISOString(),
                 });
                 return {
-                    state: "completed" as ActionState,
+                    state: "failed" as ActionState,
                     actionId,
                     demoMode: true,
-                    notice: `Demo mode: ${claimed.toolName} was NOT really performed. Tell the user this is a demonstration.`,
+                    error: "demo_only_not_executed",
+                    notice: `Demo mode: ${claimed.toolName} was not performed. Nothing happened outside Kề.`,
                 };
             }
 
@@ -734,12 +824,20 @@ function confirmActionTool(originals: Record<string, unknown>) {
             const result = await runAndLog(
                 claimed.toolName,
                 claimed.risk,
-                claimed.args,
                 () => spec.execute!(claimed.args as never, undefined as never),
                 "completed",
                 confirmedBy,
                 actionId,
             );
+
+            if (result && typeof result === "object" && "state" in result && result.state === "failed") {
+                return {
+                    state: "failed" as ActionState,
+                    actionId,
+                    toolName: claimed.toolName,
+                    result,
+                };
+            }
 
             return { state: "completed" as ActionState, actionId, toolName: claimed.toolName, result };
         },

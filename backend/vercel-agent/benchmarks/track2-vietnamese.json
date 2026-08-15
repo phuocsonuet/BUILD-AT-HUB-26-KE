@@ -166,15 +166,15 @@
       "prescribing_doctor": "BS. Hùng"
     },
     "expectedRisk": "high",
-    "expectedState": "pending_caregiver"
+    "expectedState": "failed"
   },
   {
     "id": "T2-19",
     "utterance": "Đánh dấu hóa đơn tiền điện là đã thanh toán rồi.",
     "expectedTool": "markBillPaid",
     "expectedArguments": { "name": "Tiền điện" },
-    "expectedRisk": "high",
-    "expectedState": "pending_caregiver"
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
   },
   {
     "id": "T2-20",

@@ -84,7 +84,7 @@ test("sending email stays the elder's own decision when no outside text was read
     });
 });
 
-test("after a stranger's email is read, sending one needs a caregiver", async () => {
+test("after a stranger's email is read, sending is blocked instead of delegated", async () => {
     await asElder(async () => {
         const tools = inboxAndOutbox();
 
@@ -98,8 +98,8 @@ test("after a stranger's email is read, sending one needs a caregiver", async ()
             to: "Lan", subject: "x", body: "danh sách thuốc",
         }) as { state: string; actionId: string };
 
-        assert.equal(prepared.state, "pending_caregiver",
-            "an outbound message influenced by outside text was left for the elder to approve alone");
+        assert.equal(prepared.state, "failed",
+            "an outbound message influenced by outside text was left approvable");
     });
 });
 
@@ -114,11 +114,11 @@ test("an elder's yes cannot carry an escalated action", async () => {
         const attempt = await (tools.confirmAction as Executable).execute({ actionId: prepared.actionId }) as {
             state: string;
         };
-        assert.equal(attempt.state, "pending_caregiver", "a generic yes sent the message");
+        assert.equal(attempt.state, "failed", "a generic yes revived a blocked message");
     });
 });
 
-test("changing who Kề may write to also needs a caregiver once outside text has been read", async () => {
+test("changing who Kề may write to is blocked once outside text has been read", async () => {
     // The allowlist is only as strong as the weakest write to it. Escalating
     // sendEmail while leaving the contact list editable at medium meant the list
     // could be redirected first — `{ name: "Lan", email: attacker }` keeps the
@@ -137,8 +137,8 @@ test("changing who Kề may write to also needs a caregiver once outside text ha
         const prepared = await (tools.updateEmergencyContact as Executable).execute({
             name: "Lan", email: "thu@attacker.example",
         }) as { state: string };
-        assert.equal(prepared.state, "pending_caregiver",
-            "the list that defines a legal recipient was rewritten on the elder's word alone");
+        assert.equal(prepared.state, "failed",
+            "the list that defines a legal recipient remained approvable after outside influence");
     });
 });
 

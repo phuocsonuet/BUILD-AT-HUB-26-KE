@@ -44,8 +44,8 @@ export const addBillReminder = tool({
 export const markBillPaid = tool({
     description:
         "Prepare marking a named bill as paid when the user says it has been paid. Call this directly with the bill name; " +
-        "do not call getBillReminders first just to verify it. Required example: {name: 'Tiền nước'}. This is high-risk, " +
-        "so the safety gate will stop at caregiver confirmation.",
+        "do not call getBillReminders first just to verify it. Required example: {name: 'Tiền nước'}. " +
+        "This only updates the reminder record and does not transfer money; the elder must confirm it.",
     parameters: z.object({
         name: z.string().describe("Name of the bill to mark as paid"),
     }),

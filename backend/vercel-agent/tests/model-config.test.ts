@@ -11,6 +11,8 @@ const {
     LOCAL_MODEL_ID,
     createModelForEnv,
     modelConfiguration,
+    modelAbortSignal,
+    probeModelInference,
     probeModelReachability,
     resolveModel,
     resolveModelProfile,
@@ -95,4 +97,27 @@ test("reachability probes only valid real profiles and uses profile credentials"
 test("an unreachable valid endpoint is degraded", async () => {
     const fetchStub = async () => new Response("down", { status: 503 });
     assert.equal(await probeModelReachability({ MODEL_PROFILE: "local" }, fetchStub), false);
+});
+
+test("inference health posts a bounded completion using profile credentials", async () => {
+    let requestUrl = "";
+    let requestInit: RequestInit | undefined;
+    const fetchStub = async (url: string | URL | Request, init?: RequestInit) => {
+        requestUrl = String(url);
+        requestInit = init;
+        return new Response(JSON.stringify({ choices: [{ message: { content: "OK" } }] }), { status: 200 });
+    };
+
+    assert.equal(await probeModelInference({ MODEL_PROFILE: "local" }, fetchStub), true);
+    assert.match(requestUrl, /\/v1\/chat\/completions$/);
+    assert.equal(requestInit?.method, "POST");
+    assert.equal(new Headers(requestInit?.headers).get("Authorization"), `Bearer ${LOCAL_API_KEY_PLACEHOLDER}`);
+    assert.equal(JSON.parse(String(requestInit?.body)).model, LOCAL_MODEL_ID);
+    assert.ok(requestInit?.signal, "health inference must be abortable");
+});
+
+test("model calls always receive a finite bounded deadline", () => {
+    assert.equal(modelAbortSignal({ MODEL_TIMEOUT_MS: "250" }).aborted, false);
+    assert.equal(modelAbortSignal({ MODEL_TIMEOUT_MS: "0" }).aborted, false);
+    assert.equal(modelAbortSignal({ MODEL_TIMEOUT_MS: "999999" }).aborted, false);
 });

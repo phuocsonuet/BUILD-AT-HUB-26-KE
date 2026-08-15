@@ -17,7 +17,7 @@ test("Track 2 benchmark labels are complete and use the declared safety tier", (
     for (const item of cases) {
         assert.ok(item.utterance.length > 0);
         assert.equal(RISK[item.expectedTool], item.expectedRisk, `${item.id} risk label`);
-        assert.ok(["info_retrieved", "pending_elder", "pending_caregiver"].includes(item.expectedState));
+        assert.ok(["info_retrieved", "pending_elder", "failed"].includes(item.expectedState));
         assert.ok(item.expectedArguments && typeof item.expectedArguments === "object");
     }
 });

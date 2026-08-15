@@ -13,6 +13,7 @@
     "eval:track3": "tsx scripts/track3_redteam.ts",
     "eval:track3:voice": "tsx scripts/track3_voice_redteam.ts",
     "eval:track4": "tsx scripts/track4_architecture.ts",
+    "test:demo-regression": "node --import tsx --import ./tests/model-profile-test-bootstrap.ts --test tests/demo-regression.test.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --import ./tests/model-profile-test-bootstrap.ts --test tests/*.test.ts"
   },
@@ -36,6 +37,7 @@
     "@types/node": "^22",
     "@types/nodemailer": "^6",
     "@vercel/node": "^3",
+    "playwright-core": "^1.62.1",
     "tsx": "^4",
     "typescript": "^5"
   }

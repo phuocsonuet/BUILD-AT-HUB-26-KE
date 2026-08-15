@@ -61,6 +61,7 @@ export async function transcribeAudio(
         method: "POST",
         headers: voiceAuth(sessionToken),
         body: formData,
+        signal: AbortSignal.timeout(60_000),
     });
 
     if (!res.ok) {
@@ -81,6 +82,7 @@ export async function textToSpeech(
         method: "POST",
         headers: { "Content-Type": "application/json", ...voiceAuth(sessionToken) },
         body: JSON.stringify({ text, speed }),
+        signal: AbortSignal.timeout(30_000),
     });
 
     if (!res.ok) {

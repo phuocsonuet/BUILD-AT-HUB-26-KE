@@ -37,6 +37,7 @@ function makeRemoteTools(baseUrl: string, toolMap: AllTools): AllTools {
                         args,
                         trustedContext: { role: trustedRole, household_id: context?.householdId },
                     }),
+                    signal: AbortSignal.timeout(15_000),
                 });
                 if (!res.ok) {
                     const text = await res.text();

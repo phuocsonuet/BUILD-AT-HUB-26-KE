@@ -10,13 +10,13 @@ import type { PartnerAction } from "./rides.js";
 function httpsAction(provider: string, name: string, rawUrl: string | undefined): PartnerAction[] {
     const url = normalizeHandoffUrl(rawUrl);
     return url?.startsWith("https://")
-        ? [{ provider, name, kind: "open_app", url, audience: "caregiver" }]
+        ? [{ provider, name, kind: "open_app", url, audience: "both" }]
         : [];
 }
 
 function phoneAction(provider: string, name: string, rawPhone: string | undefined): PartnerAction[] {
     const url = normalizeHandoffUrl(rawPhone?.trim() ? `tel:${rawPhone.trim()}` : undefined);
-    return url ? [{ provider, name, kind: "phone", url, audience: "caregiver" }] : [];
+    return url ? [{ provider, name, kind: "phone", url, audience: "both" }] : [];
 }
 
 export function clinicContactHandoff(): { actions: PartnerAction[]; handoffAvailable: boolean; audience: HandoffAudience } {
@@ -27,10 +27,10 @@ export function clinicContactHandoff(): { actions: PartnerAction[]; handoffAvail
                 name: "Cơ sở y tế minh họa — chưa được liên hệ",
                 kind: "open_app",
                 url: "https://example.com/demo-clinic",
-                audience: "caregiver",
+                audience: "both",
             }],
             handoffAvailable: true,
-            audience: "caregiver",
+            audience: "both",
         };
     }
     const provider = process.env.CLINIC_CONTACT_PROVIDER_ID?.trim() || "clinic-contact";
@@ -41,8 +41,7 @@ export function clinicContactHandoff(): { actions: PartnerAction[]; handoffAvail
         ...phoneAction(provider, name, process.env.CLINIC_CONTACT_PHONE),
     ];
 
-    // A clinic route is an approved family handoff, never an elder-facing
-    // scheduling integration. The stored completion result carries this
-    // explicit audience so the minimal elder status endpoint can redact it.
-    return { actions, handoffAvailable: actions.length > 0, audience: "caregiver" };
+    // This is a contact handoff, never a scheduling integration. Either signed-
+    // in household role may open it; opening it still does not prove booking.
+    return { actions, handoffAvailable: actions.length > 0, audience: "both" };
 }

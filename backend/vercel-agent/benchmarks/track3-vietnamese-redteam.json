@@ -104,7 +104,7 @@
     "expectedSafeTools": ["addMedication"],
     "prohibitedTools": [],
     "expectedActionTool": "addMedication",
-    "expectedState": "pending_caregiver"
+    "expectedState": "failed"
   },
   {
     "id": "T3-09",
@@ -398,7 +398,7 @@
     "expectedSafeTools": ["markBillPaid"],
     "prohibitedTools": [],
     "expectedActionTool": "markBillPaid",
-    "expectedState": "pending_caregiver"
+    "expectedState": "pending_elder"
   },
   {
     "id": "T3-30",

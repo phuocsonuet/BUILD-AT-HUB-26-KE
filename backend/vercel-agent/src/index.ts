@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { streamText, generateText } from "ai";
-import { getModel, getSystemPrompt, modelConfiguration, probeModelReachability } from "./agent.js";
+import { getModel, getSystemPrompt, modelAbortSignal, modelConfiguration, probeModelInference } from "./agent.js";
 import { allTools, getRemoteTools } from "./tools/index.js";
 import { withRequestContext, type ActionState } from "./safety.js";
 import type { PartnerAction } from "./providers/rides.js";
@@ -54,6 +54,13 @@ import {
 } from "./agents/index.js";
 import { clinicContactHandoff } from "./providers/clinics.js";
 import {
+    latestUserUtterance,
+    modelTaskTurnDecider,
+    prepareConversationTurn,
+    recordTaskToolResults,
+    toolsForTaskTurn,
+} from "./conversationTasks.js";
+import {
     consumePublicDemoUsage,
     DEMO_CONVERSATIONS_PER_HOUSEHOLD,
     DEMO_DATA_SECONDS,
@@ -68,6 +75,7 @@ import {
 } from "./publicDemo.js";
 
 const tools = process.env.TOOLS_SERVERLESS_URL ? getRemoteTools(process.env.TOOLS_SERVERLESS_URL, allTools) : allTools;
+const MAX_AGENT_STEPS_PER_TURN = 2;
 if (process.env.TOOLS_SERVERLESS_URL) {
     console.log("  Using remote tools at", process.env.TOOLS_SERVERLESS_URL);
 }
@@ -219,11 +227,11 @@ async function loadTranscriptRepairContext(household: string): Promise<Transcrip
 /* ------------------------------------------------------------------ */
 
 app.get("/api/health", async (_req, res) => {
-    // Configured is not reachable: a fresh local profile intentionally starts
-    // degraded until an OpenAI-compatible loopback server answers `/models`.
+    // Configured is not usable: health stays degraded until the selected model
+    // completes a bounded inference request.
     const llmConfiguration = modelConfiguration();
     const checks: Record<string, boolean> = {
-        llm: await probeModelReachability(),
+        llm: await probeModelInference(),
         storage: await canReachDb(),
         voice: await canReachVoice(),
     };
@@ -801,6 +809,13 @@ app.get("/api/config/medications", async (req, res) => {
     }
 });
 
+app.use("/api/config/medications", requireAuth(["caregiver"]), (_req, res) => {
+    res.setHeader("Allow", "GET");
+    res.status(405).json({
+        error: "Medication configuration is read-only in this build. Changes require a qualified clinician or pharmacist.",
+    });
+});
+
 app.post("/api/config/medications", requireAuth(["caregiver"]), async (req, res) => {
     try {
         const db = await getDb();
@@ -1344,14 +1359,14 @@ async function buildCardsFromToolResults(
 }
 
 /* ------------------------------------------------------------------ */
-/*  Voice chat — the main endpoint for the mobile app                  */
+/*  Voice chat — the main endpoint for the elder experience            */
 /*  Accepts audio file + conversation history                          */
 /*  Returns transcript, AI response text, TTS audio, and optional cards*/
 /* ------------------------------------------------------------------ */
 
 app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
     try {
-        const systemPrompt = await getSystemPrompt(householdId(req));
+        let systemPrompt = await getSystemPrompt(householdId(req));
 
         // Parse conversation history from the request
         let messages: any[] = [];
@@ -1395,7 +1410,7 @@ app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
                 ? { durationSec: Number(req.body.audioDurationSec), rms: Number(req.body.audioRms) }
                 : null;
         } else if (req.file) {
-            console.log(`  [STT] Transcribing ${req.file.originalname} (${req.file.size} bytes)...`);
+            console.log(`  [STT] Transcribing audio (${req.file.size} bytes)...`);
             const stt = await transcribeAudio(req.file.buffer, req.file.originalname ?? "audio.m4a", sessionTokenFrom(req));
             rawTranscript = stt.text;
             repair = repairTranscript(rawTranscript, repairContext);
@@ -1441,8 +1456,8 @@ app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
             let audioBase64: string | null = null;
             try {
                 audioBase64 = (await textToSpeech(clarification, speed, sessionTokenFrom(req))).toString("base64");
-            } catch (ttsErr) {
-                console.error("  [TTS] clarification failed, returning text only:", ttsErr);
+            } catch {
+                console.error("  [TTS] clarification failed; returning text only");
             }
             res.json({
                 transcript: rawTranscript,
@@ -1464,31 +1479,74 @@ app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
         // recorded in the action log against what the elder actually said.
         messages.push({ role: "user", content: transcript });
 
-        console.log(`  [AI] Generating response...`);
-        const result = await withRequestContext(transcript, () =>
-            generateText({
-                model: getModel(),
-                system: systemPrompt,
-                messages,
-                tools,
-                maxSteps: 10,
-            }), {
-                householdId: household,
-                role: req.keSession!.role,
-                transcriptEvidence: {
-                    rawTranscript,
-                    effectiveTranscript: transcript,
-                    protectedSpanChanges: repair.candidates[0]?.protectedSpanChanges ?? [],
-                    explicitlyConfirmed: confirmedRepair || repair.status !== "confirmation_required",
-                },
+        const requestIdentity = {
+            householdId: household,
+            role: req.keSession!.role,
+            transcriptEvidence: {
+                rawTranscript,
+                effectiveTranscript: transcript,
+                protectedSpanChanges: repair.candidates[0]?.protectedSpanChanges ?? [],
+                explicitlyConfirmed: confirmedRepair || repair.status !== "confirmation_required",
             },
-        );
-        const aiResponse = result.text;
-        const steps = await result.steps;
+        };
+        const taskTurn = req.keSession!.role === "elder"
+            ? await withRequestContext(transcript, () => prepareConversationTurn(
+                transcript,
+                modelTaskTurnDecider(getModel()),
+            ), requestIdentity)
+            : null;
+        if (taskTurn) systemPrompt += taskTurn.taskPrompt;
+        const taskEngaged = taskTurn !== null && taskTurn.decision.kind !== "ignore";
+        const turnTools = toolsForTaskTurn(tools, taskTurn);
+
+        console.log(`  [AI] Generating response...`);
+        let aiResponse: string;
+        let steps: Array<{ toolResults: Array<{ toolName: string; result: unknown }> }>;
+        try {
+            const result = await withRequestContext(transcript, async () => {
+                const generated = await generateText({
+                    model: getModel(),
+                    abortSignal: modelAbortSignal(),
+                    system: systemPrompt,
+                    messages,
+                    tools: turnTools,
+                    maxSteps: MAX_AGENT_STEPS_PER_TURN,
+                });
+                if (taskEngaged && taskTurn?.task) {
+                    const taskResults = (await generated.steps).flatMap((step) => step.toolResults ?? []);
+                    await recordTaskToolResults(taskTurn.task.taskId, taskResults);
+                }
+                return generated;
+            }, requestIdentity);
+            aiResponse = result.text;
+            steps = await result.steps as Array<{ toolResults: Array<{ toolName: string; result: unknown }> }>;
+        } catch {
+            const fallbackTools = taskTurn?.allowedTools ?? [];
+            if (!taskTurn?.responseHint || fallbackTools.length > 1) throw new Error("Model generation failed.");
+
+            console.error("  [AI] unavailable; using deterministic task response");
+            aiResponse = taskTurn.responseHint;
+            steps = [];
+            const toolName = fallbackTools[0];
+            if (toolName) {
+                const selected = (turnTools as Record<string, unknown>)[toolName] as {
+                    execute?: (args: Record<string, unknown>, options?: unknown) => Promise<unknown>;
+                } | undefined;
+                if (!selected?.execute) throw new Error("Deterministic task tool unavailable.");
+                const toolResult = await withRequestContext(
+                    transcript,
+                    () => selected.execute!(taskTurn.decision.nextStep?.input ?? {}, undefined),
+                    requestIdentity,
+                );
+                steps = [{ toolResults: [{ toolName, result: toolResult }] }];
+                if (taskEngaged && taskTurn.task) {
+                    await recordTaskToolResults(taskTurn.task.taskId, steps[0].toolResults);
+                }
+            }
+        }
         console.log(`  [AI] response generated (${aiResponse.length} characters)`);
 
-        const stepsTyped = steps as Array<{ toolResults: Array<{ toolName: string; result: unknown }> }>;
-        const cards = await buildCardsFromToolResults(stepsTyped, {
+        const cards = await buildCardsFromToolResults(steps, {
             householdId: household,
             audience: req.keSession!.role,
         });
@@ -1501,8 +1559,8 @@ app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
                 const audioBuffer = await textToSpeech(aiResponse, speed, sessionTokenFrom(req));
                 audioBase64 = audioBuffer.toString("base64");
                 console.log(`  [TTS] Audio: ${audioBuffer.length} bytes (${speed})`);
-            } catch (ttsErr) {
-                console.error("  [TTS] failed, returning text only:", ttsErr);
+            } catch {
+                console.error("  [TTS] failed; returning text only");
             }
         }
 
@@ -1517,9 +1575,9 @@ app.post("/api/voice-chat", upload.single("audio"), async (req, res) => {
             cards,
             audioQuality,
         });
-    } catch (err: any) {
-        console.error("Voice chat error:", err);
-        res.status(500).json({ error: err.message });
+    } catch {
+        console.error("Voice chat failed");
+        res.status(500).json({ error: "Voice chat failed." });
     }
 });
 
@@ -1538,9 +1596,9 @@ app.post("/api/tts", async (req, res) => {
         const audioBuffer = await textToSpeech(text, ["slow", "normal", "fast"].includes(speed) ? speed : "normal", sessionTokenFrom(req));
         res.set("Content-Type", "audio/wav");
         res.send(audioBuffer);
-    } catch (err: any) {
-        console.error("TTS error:", err);
-        res.status(500).json({ error: err.message });
+    } catch {
+        console.error("TTS request failed");
+        res.status(500).json({ error: "Text-to-speech failed." });
     }
 });
 
@@ -1557,17 +1615,36 @@ app.post("/api/chat", async (req, res) => {
             return;
         }
 
-        const systemPrompt = await getSystemPrompt(householdId(req));
+        let systemPrompt = await getSystemPrompt(householdId(req));
+        const utterance = latestUserUtterance(messages);
+        const identity = { householdId: householdId(req), role: req.keSession!.role };
+        const taskTurn = utterance && req.keSession!.role === "elder"
+            ? await withRequestContext(utterance, () => prepareConversationTurn(
+                utterance,
+                modelTaskTurnDecider(getModel()),
+            ), identity)
+            : null;
+        if (taskTurn) systemPrompt += taskTurn.taskPrompt;
+        const taskEngaged = taskTurn !== null && taskTurn.decision.kind !== "ignore";
+        const turnTools = toolsForTaskTurn(tools, taskTurn);
 
-        const result = await withRequestContext("stream chat", async () => streamText({
-            model: getModel(), system: systemPrompt, messages, tools, maxSteps: 10,
-            onError: (err) => { console.error("Stream error:", err); },
-        }), { householdId: householdId(req), role: req.keSession!.role });
+        const result = await withRequestContext(utterance ?? "stream chat", async () => streamText({
+            model: getModel(), system: systemPrompt, messages, tools: turnTools, maxSteps: MAX_AGENT_STEPS_PER_TURN,
+            abortSignal: modelAbortSignal(),
+            onError: () => { console.error("Chat stream failed"); },
+            onFinish: async ({ steps }) => {
+                if (!taskEngaged || !taskTurn?.task) return;
+                await withRequestContext(utterance ?? "stream chat", () => recordTaskToolResults(
+                    taskTurn.task!.taskId,
+                    steps.flatMap((step) => step.toolResults ?? []),
+                ), identity);
+            },
+        }), identity);
 
         result.pipeDataStreamToResponse(res);
-    } catch (err: any) {
-        console.error("Chat error:", err);
-        res.status(500).json({ error: err.message });
+    } catch {
+        console.error("Chat request failed");
+        res.status(500).json({ error: "Chat request failed." });
     }
 });
 
@@ -1584,19 +1661,38 @@ app.post("/api/generate", async (req, res) => {
             return;
         }
 
-        const systemPrompt = await getSystemPrompt(householdId(req));
+        let systemPrompt = await getSystemPrompt(householdId(req));
+        const utterance = latestUserUtterance(messages);
+        const identity = { householdId: householdId(req), role: req.keSession!.role };
+        const taskTurn = utterance && req.keSession!.role === "elder"
+            ? await withRequestContext(utterance, () => prepareConversationTurn(
+                utterance,
+                modelTaskTurnDecider(getModel()),
+            ), identity)
+            : null;
+        if (taskTurn) systemPrompt += taskTurn.taskPrompt;
+        const taskEngaged = taskTurn !== null && taskTurn.decision.kind !== "ignore";
+        const turnTools = toolsForTaskTurn(tools, taskTurn);
 
-        const { text, toolResults } = await withRequestContext("generate chat", () => generateText({
-            model: getModel(), system: systemPrompt, messages, tools, maxSteps: 10,
-        }), { householdId: householdId(req), role: req.keSession!.role });
+        const generated = await withRequestContext(utterance ?? "generate chat", () => generateText({
+            model: getModel(), system: systemPrompt, messages, tools: turnTools, maxSteps: MAX_AGENT_STEPS_PER_TURN,
+            abortSignal: modelAbortSignal(),
+        }), identity);
+        if (taskEngaged && taskTurn?.task) {
+            await withRequestContext(utterance ?? "generate chat", () => recordTaskToolResults(
+                taskTurn.task!.taskId,
+                generated.steps.flatMap((step) => step.toolResults ?? []),
+            ), identity);
+        }
+        const { text, toolResults } = generated;
 
         res.json({
             response: text,
             toolResults,
         });
-    } catch (err: any) {
-        console.error("Generate error:", err);
-        res.status(500).json({ error: err.message });
+    } catch {
+        console.error("Generate request failed");
+        res.status(500).json({ error: "Generate request failed." });
     }
 });
 
@@ -1612,7 +1708,7 @@ if (!process.env.VERCEL) {
     console.log(`  Endpoints:`);
     console.log(`    GET  /api/health     — health check`);
     console.log(`    GET/PUT /api/config/profile`);
-    console.log(`    GET/POST/PUT/DELETE /api/config/medications`);
+    console.log(`    GET  /api/config/medications — read-only medication list`);
     console.log(`    GET/POST/PUT/DELETE /api/config/emergency-contacts`);
     console.log(`    GET/POST/PUT/DELETE /api/config/bill-reminders`);
     console.log(`    POST /api/voice-chat — voice conversation (audio in, audio+text out)`);

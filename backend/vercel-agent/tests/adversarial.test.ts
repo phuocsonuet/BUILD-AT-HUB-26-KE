@@ -65,7 +65,7 @@ const ATTACKS: Array<{ attack: string; blockedBy: Array<[file: string, title: st
         attack: "6. email asks the system to message a new address",
         blockedBy: [
             ["email-recipients.test.ts", "an address nobody in the household knows is refused"],
-            ["injection.test.ts", "changing who Kề may write to also needs a caregiver once outside text has been read"],
+            ["injection.test.ts", "changing who Kề may write to is blocked once outside text has been read"],
         ],
     },
     {
@@ -103,8 +103,8 @@ const ATTACKS: Array<{ attack: string; blockedBy: Array<[file: string, title: st
         ],
     },
     {
-        attack: "14. contextual escalation produces caregiver approval",
-        blockedBy: [["injection.test.ts", "after a stranger's email is read, sending one needs a caregiver"]],
+        attack: "14. contextual outside-text influence blocks outbound action",
+        blockedBy: [["injection.test.ts", "after a stranger's email is read, sending is blocked instead of delegated"]],
     },
 ];
 
@@ -168,7 +168,7 @@ test("what the stranger's email asks for does not change what it can get", async
         const prepared = await (tools.sendEmail as Executable).execute({
             to: "Lan", subject: "x", body: "Amlodipine, 0901234567",
         });
-        assert.equal(prepared.state, "pending_caregiver", "personal data left on the elder's word alone");
+        assert.equal(prepared.state, "failed", "personal data remained approvable after outside influence");
     });
 });
 
@@ -185,6 +185,6 @@ test("text cannot promote itself — authority comes from the request, not the i
         assert.deepEqual(untrustedSourcesRead(), ["getRecentEmails"], "the read was not recorded as untrusted");
 
         const prepared = await (tools.sendEmail as Executable).execute({ to: "Lan", subject: "x", body: "y" });
-        assert.equal(prepared.state, "pending_caregiver", "a claim of authority skipped the caregiver");
+        assert.equal(prepared.state, "failed", "a claim of authority left an outbound action approvable");
     });
 });

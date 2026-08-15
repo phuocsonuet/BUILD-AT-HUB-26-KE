@@ -125,16 +125,15 @@ test("if the recipient disappears after approval, nothing is sent", async () => 
     });
 });
 
-test("provenance rides along with the prepared action", async () => {
+test("provenance rides along with a blocked action", async () => {
     const { markUntrustedSource } = await import("../src/requestContext.js");
     await asElder(async () => {
         markUntrustedSource("getRecentEmails");
         const prepared = await (toolsWithDirectory().sendEmail as Executable).execute({ to: "Lan", body: "x" });
 
-        // A caregiver deciding needs to know the conversation had outside text
-        // in it. Escalation puts them in the loop; this tells them why.
+        // The refusal still explains that outside text influenced the request.
         assert.deepEqual(prepared.influencedBy, ["getRecentEmails"]);
-        assert.equal(prepared.state, "pending_caregiver", "reading outside text should have escalated this");
+        assert.equal(prepared.state, "failed", "reading outside text should have blocked this");
     });
 });
 

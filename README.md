@@ -1,6 +1,6 @@
 # Kề
 
-**A Vietnamese voice layer between an older adult and their family.**
+**A Vietnamese voice-first task assistant for older adults.**
 
 *Kề* — as in *kề bên*, to be close beside someone.
 
@@ -14,9 +14,8 @@ In Vietnam, about 97% of elder care is carried by family. The adult child usuall
 works in another city. The parent usually has a feature phone, or a smartphone
 they don't really use — roughly 4 in 10 Vietnamese older adults have one at all.
 
-So care coordination happens by phone call. Either too many calls, or one too
-late. And the small things — a reminder, a refill, a ride to the clinic — either
-wait for the weekend or don't happen.
+So ordinary tasks — remembering an appointment, getting home, arranging a ride,
+or responding safely to a suspicious request — often become somebody else's job.
 
 Apps aimed at this problem usually ask the older adult to learn menus, or ask the
 family to accept surveillance. Kề does neither.
@@ -27,23 +26,21 @@ The older adult **speaks, in Vietnamese**. One microphone button, big text, one
 thing per screen. They say what they need — set a reminder, ask what's scheduled
 today, reach someone, arrange a ride, flag that medicine is running low.
 
-Kề turns that into a clear, explicit request, **repeats it back**, and waits.
-
-The family sees a dashboard of **coordination state** — last check-in, what the
-parent handled themselves, what is actually waiting on a family decision. Not a
-transcript of their parent's private life.
+Kề understands the outcome, reuses confirmed context, asks only what is missing,
+and takes or prepares the next safe action. Ordinary low-risk tasks do not require
+family approval. Sensitive elder-owned actions wait for the elder's confirmation.
 
 Success looks like: a family that calls at the right moment instead of calling
 constantly, and an older adult who completed something themselves.
 
 ## What makes it different
 
-**1. The confirmation gate runs in both directions, and it is the same gate.**
+**1. Safety and task state do not live only in the prompt.**
 
-Anything high-risk cannot be approved by the elder for themselves. It surfaces on
-the family's side with an *Đồng ý / Từ chối* pair — and those buttons are a second
-door onto the exact same safety gate the AI model has to pass through, never a way
-around it. One gate, two doors.
+One deterministic gate classifies tools as self-service, elder-confirmable, or
+blocked. Durable task state records what is known, what is waiting, and what must
+be replanned. A caregiver cannot substitute for the elder's confirmation or
+override a blocked action.
 
 **2. Vietnamese speech runs locally, on open weights.**
 
@@ -68,21 +65,37 @@ product.
 Kề is **not** a diagnostic or treatment tool. It does not prescribe or change
 medicine, and it does not replace clinicians, family, or emergency services.
 
-Every action stops at **coordination or a handoff**. Nothing is silently completed
-on someone's behalf:
+Kề distinguishes local work, preparation, handoff, and observed completion.
+Nothing is silently completed on someone's behalf:
 
 | Request | What Kề actually does | What it never claims |
 |---|---|---|
-| Appointment | Records a clinic-contact request after family approval; may show a phone/link handoff | That a clinic confirmed or booked anything |
+| Appointment | Remembers the elder's schedule and prepares a reminder or explicit clinic handoff | That a clinic confirmed or booked anything |
 | Ride | Shows an estimate, then hands off to the ride app or a phone number | That a car was ordered or a ride happened |
-| Pharmacy refill | Records for the family that medicine is running low | That medicine was bought, ordered, or delivered |
+| Pharmacy refill | Prepares an elder-confirmed request where supported | That medicine was bought, ordered, or delivered |
 | Bill | Updates Kề's own reminder record | That a bill was paid anywhere in the real world |
+
+## Product scope
+
+### CORE HACKATHON PATH: Voice-first task assistant
+
+The current demo is the elder speaking a goal in Vietnamese, Kề maintaining one
+durable task, applying deterministic safety and confirmation policy, using the
+available tool or handoff, observing what can actually be observed, and replanning
+when circumstances change. The five final stories are appointment, replanning,
+lost outside, scam protection, and emergency response.
+
+### OUTSIDE CURRENT DEMO
+
+Cognitive and wellbeing research, wearable/WHOOP integrations, companionship,
+the caregiver coordination prototype, and other future integrations remain in
+the repository but are not part of the current hackathon product claim.
 
 ## Try it
 
-Kề is a web app with two surfaces meant to be seen side by side — `/elder` in one
-window, `/caregiver` in another. The point of the demo is that they are one
-system.
+The core demo runs through `/elder`. The existing `/caregiver` surface remains
+available for compatibility and research demonstrations but is not required for
+the five final task stories.
 
 ```sh
 npm install
@@ -111,10 +124,9 @@ The conversation model runs against a local, open-weight LLM by default
 profile exists for web demos and must be opted into explicitly — there is no
 silent fallback between the two.
 
-The agent is intentionally **flat**: one prompt holding the whole gated tool
-registry. The router-plus-specialist alternative was built and measured; it ties
-on tool selection, loses on argument accuracy, and costs an extra model call and
-~1.9 seconds. It stayed a research variant.
+The runtime is intentionally **single-agent**. Deterministic task orchestration,
+safety gates, transcript repair, and completion evidence surround the existing
+conversation model; specialist routing remains a measured research variant.
 
 ## Documentation
 

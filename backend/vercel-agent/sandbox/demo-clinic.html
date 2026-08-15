@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Clinic Sandbox</title>
+</head>
+<body>
+  <main>
+    <h1>Phòng khám mô phỏng</h1>
+    <p data-appointment-id="DEMO-APPT-001">Lịch hiện có: 09:00</p>
+    <form id="appointment-form">
+      <label>Mã lịch hẹn <input name="appointmentId" readonly value="DEMO-APPT-001"></label>
+      <label>Ngày <input name="appointmentDate" type="date" required></label>
+      <label>Giờ mới <input name="appointmentTime" type="time" required></label>
+      <label>Nơi khám <input name="destination" required></label>
+      <input name="outcome" type="hidden" value="completed">
+      <button type="submit">Gửi yêu cầu</button>
+    </form>
+    <output id="result" data-status="idle">Chưa gửi</output>
+  </main>
+  <script>
+    document.querySelector("#appointment-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const result = document.querySelector("#result");
+      result.dataset.status = "waiting_external";
+      result.textContent = "Đang chờ phòng khám xác nhận";
+      const outcome = form.get("outcome");
+      if (outcome === "waiting") return;
+      setTimeout(() => {
+        if (outcome === "failed") {
+          result.dataset.status = "failed";
+          result.textContent = "Phòng khám mô phỏng từ chối yêu cầu";
+          return;
+        }
+        const seed = `${form.get("appointmentDate")}-${form.get("appointmentTime")}`.replace(/\D/g, "");
+        result.dataset.status = "completed";
+        result.dataset.confirmation = `DEMO-${seed}`;
+        result.textContent = `Đã xác nhận ${form.get("appointmentTime")} tại ${form.get("destination")}`;
+      }, 50);
+    });
+  </script>
+</body>
+</html>

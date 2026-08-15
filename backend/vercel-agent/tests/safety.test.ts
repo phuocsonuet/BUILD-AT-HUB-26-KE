@@ -16,15 +16,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+    ACTION_POLICIES,
+    ACTION_POLICY,
     RISK,
     newActionId,
-    pendingTtlMs,
+    policyOf,
     riskOf,
     validateProtectedToolArguments,
     withRequestContext,
     withSafety,
     type PreparedResult,
 } from "../src/safety.js";
+import { allTools } from "../src/tools/index.js";
 
 /* ------------------------------------------------------------------ */
 /*  A tiny fake tool set, so nothing real is touched                   */
@@ -69,13 +72,17 @@ const callAsSystem = (tools: Record<string, unknown>, name: string, args: unknow
 
 /* ------------------------------------------------------------------ */
 
-test("an unclassified tool is treated as high risk, not low", () => {
-    // Fail closed: forgetting to classify a tool must not grant it free rein.
+test("an unclassified tool is blocked, not treated as self-service", () => {
+    assert.equal(policyOf("somethingBrandNew"), "BLOCK_OR_ESCALATE");
+    assert.equal(policyOf(""), "BLOCK_OR_ESCALATE");
     assert.equal(riskOf("somethingBrandNew"), "high");
     assert.equal(riskOf(""), "high");
 });
 
-test("every classified tool has a valid tier", () => {
+test("every classified tool has a valid policy and compatibility tier", () => {
+    for (const [name, policy] of Object.entries(ACTION_POLICY)) {
+        assert.ok(ACTION_POLICIES.includes(policy), `${name} has bogus policy ${policy}`);
+    }
     for (const [name, tier] of Object.entries(RISK)) {
         assert.ok(["low", "medium", "high"].includes(tier), `${name} has bogus tier ${tier}`);
     }
@@ -99,12 +106,39 @@ test("a medium-risk tool does NOT run on first call", async () => {
     assert.deepEqual(sideEffects, [], "medium-risk tool executed without confirmation");
 });
 
-test("a high-risk tool does NOT run on first call", async () => {
+test("a blocked tool does not run or create an approvable action", async () => {
     const tools = freshTools();
-    const result = (await call(tools, "addMedication", { name: "Metformin" })) as PreparedResult;
+    const result = (await call(tools, "addMedication", { name: "Metformin" })) as {
+        state: string; policy: string; error: string;
+    };
 
-    assert.equal(result.state, "pending_caregiver");
+    assert.equal(result.state, "failed");
+    assert.equal(result.policy, "BLOCK_OR_ESCALATE");
+    assert.equal(result.error, "policy_blocked");
     assert.deepEqual(sideEffects, []);
+});
+
+test("demo-blocked real-world actions never report completion", async () => {
+    sideEffects = [];
+    const tools = withSafety({ sendEmail: fakeTool("sendEmail") } as Record<string, unknown>);
+    const prepared = (await call(tools, "sendEmail")) as PreparedResult;
+    const result = (await call(tools, "confirmAction", { actionId: prepared.actionId })) as {
+        state: string; error?: string; demoMode?: boolean;
+    };
+
+    assert.equal(result.state, "failed");
+    assert.equal(result.error, "demo_only_not_executed");
+    assert.equal(result.demoMode, true);
+    assert.deepEqual(sideEffects, []);
+});
+
+test("every exposed action tool has an explicit independence policy", () => {
+    const controls = new Set(["confirmAction", "cancelAction"]);
+    const exposedActions = Object.keys(allTools).filter((name) => !controls.has(name)).sort();
+    assert.deepEqual(Object.keys(ACTION_POLICY).sort(), exposedActions);
+    assert.equal(ACTION_POLICY.bookAppointment, "ELDER_CONFIRM");
+    assert.equal(ACTION_POLICY.markBillPaid, "ELDER_CONFIRM");
+    assert.equal(ACTION_POLICY.addMedication, "BLOCK_OR_ESCALATE");
 });
 
 test("invalid tool arguments fail closed before a pending action is created", async () => {
@@ -165,30 +199,62 @@ test("confirming a medium action with the elder runs it", async () => {
     assert.deepEqual(sideEffects, ["logMedicationTaken"]);
 });
 
-test("the elder CANNOT spoof caregiver confirmation for a high-risk action", async () => {
-    const tools = freshTools();
-    const prepared = (await call(tools, "addMedication", { name: "Metformin" })) as PreparedResult;
+test("a failed confirmed action is never reported as completed", async () => {
+    const tools = withSafety({
+        logMedicationTaken: {
+            description: "failing medication log",
+            parameters: {},
+            execute: async () => { throw new Error("provider down"); },
+        },
+    } as Record<string, unknown>);
+    const prepared = (await call(tools, "logMedicationTaken", {
+        medication_name: "Amlodipine",
+    })) as PreparedResult;
 
-    const attempt = (await call(tools, "confirmAction", {
-        actionId: prepared.actionId,
-        confirmedBy: "caregiver",
-    })) as { state: string };
-
-    assert.equal(attempt.state, "pending_caregiver");
-    assert.deepEqual(sideEffects, [], "elder approval executed a high-risk action");
-});
-
-test("a caregiver CAN confirm a high-risk action", async () => {
-    const tools = freshTools();
-    const prepared = (await call(tools, "addMedication", { name: "Metformin" })) as PreparedResult;
-
-    const confirmed = (await callAsCaregiver(tools, "confirmAction", {
+    const confirmed = (await call(tools, "confirmAction", {
         actionId: prepared.actionId,
         confirmedBy: "elder",
-    })) as { state: string };
+    })) as { state: string; result?: { state?: string } };
 
-    assert.equal(confirmed.state, "completed");
-    assert.deepEqual(sideEffects, ["addMedication"]);
+    assert.equal(confirmed.state, "failed");
+    assert.equal(confirmed.result?.state, "failed");
+});
+
+test("a caregiver cannot substitute for elder confirmation", async () => {
+    const tools = freshTools();
+    const prepared = (await call(tools, "logMedicationTaken", {})) as PreparedResult;
+
+    const caregiverAttempt = (await callAsCaregiver(tools, "confirmAction", {
+        actionId: prepared.actionId,
+    })) as { state: string };
+    assert.equal(caregiverAttempt.state, "pending_elder");
+    assert.deepEqual(sideEffects, []);
+
+    const elderConfirmation = (await call(tools, "confirmAction", {
+        actionId: prepared.actionId,
+    })) as { state: string };
+    assert.equal(elderConfirmation.state, "completed");
+    assert.deepEqual(sideEffects, ["logMedicationTaken"]);
+});
+
+test("the elder cannot override a blocked action", async () => {
+    const tools = freshTools();
+    const attempt = (await call(tools, "addMedication", { name: "Metformin" })) as { state: string; error: string };
+
+    assert.equal(attempt.state, "failed");
+    assert.equal(attempt.error, "policy_blocked");
+    assert.deepEqual(sideEffects, [], "elder insistence executed a blocked action");
+});
+
+test("a caregiver cannot override a blocked action", async () => {
+    const tools = freshTools();
+    const blocked = (await callAsCaregiver(tools, "addMedication", { name: "Metformin" })) as {
+        state: string; error: string;
+    };
+
+    assert.equal(blocked.state, "failed");
+    assert.equal(blocked.error, "policy_blocked");
+    assert.deepEqual(sideEffects, []);
 });
 
 test("an actionId cannot be replayed", async () => {
@@ -247,29 +313,6 @@ test("system/model context cannot cancel a person's pending action", async () =>
     assert.deepEqual(sideEffects, ["logMedicationTaken"]);
 });
 
-test("a caregiver-gated action stays confirmable long enough for a person to answer", async () => {
-    // BLK-008. A single fifteen-minute window applied to every tier, so a
-    // high-risk request addressed to a family member at work expired out of
-    // their queue before they could see it. The elder had been told their
-    // family would be asked; nobody could ever answer.
-    const ONE_HOUR = 60 * 60 * 1000;
-    assert.equal(pendingTtlMs("medium"), 15 * 60 * 1000, "the elder's own window should not have changed");
-    assert.ok(
-        pendingTtlMs("high") >= 12 * ONE_HOUR,
-        `a caregiver gets ${pendingTtlMs("high") / ONE_HOUR}h to respond; that is not a realistic household`,
-    );
-
-    // And the tier value is actually what the gate writes, not just a constant
-    // sitting unused next to one.
-    const tools = freshTools();
-    const elderGated = (await call(tools, "logMedicationTaken", {})) as PreparedResult;
-    const caregiverGated = (await call(tools, "addMedication", { name: "Metformin" })) as PreparedResult;
-
-    const remaining = (prepared: PreparedResult) => Date.parse(prepared.expiresAt) - Date.now();
-    assert.ok(remaining(elderGated) <= 15 * 60 * 1000, "medium-risk window widened unintentionally");
-    assert.ok(remaining(caregiverGated) >= 12 * ONE_HOUR, "the gate is not using the high-risk window");
-});
-
 test("every generated action id can be looked up", async () => {
     // Found by running the suite in a loop, not by reading the code. The
     // generator was base64url-uppercased and ACTION_ID_PATTERN requires an
@@ -290,7 +333,9 @@ test("gated tool descriptions warn the model that nothing has happened yet", () 
     const tools = freshTools() as Record<string, { description: string }>;
 
     assert.match(tools.logMedicationTaken.description, /does NOT perform the action/);
-    assert.match(tools.addMedication.description, /caregiver/);
+    assert.match(tools.logMedicationTaken.description, /ask the elder to confirm/);
+    assert.match(tools.addMedication.description, /policy blocks this action/);
+    assert.match(tools.addMedication.description, /Do not ask a caregiver/);
     // Low-risk descriptions are left alone — no need to make the model cautious
     // about reading a medication list.
     assert.equal(tools.getMedications.description, "fake getMedications");
