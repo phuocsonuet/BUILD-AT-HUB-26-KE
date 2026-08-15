@@ -30,7 +30,7 @@
         },
         "artifact": {
           "path": "evidence/artifacts/external-source-catalog.json",
-          "sha256": "5c56f30db900de9c5ae135f0773a7a7cf752479b00d89c7cc1896bd0d20c8a91",
+          "sha256": "4acceedddf36a60da6113ffa7b5f00435719c71b096cb7f598ed7dd57875ed77",
           "content_type": "application/json"
         }
       },
@@ -74,7 +74,7 @@
         },
         "artifact": {
           "path": "evidence/artifacts/synthetic-demo-inventory.json",
-          "sha256": "a5dbd72a788dd780fe1ca89a39efe98d304dc8859bbc562d8f0f9a64e56a645b",
+          "sha256": "ba653c4dc3630878e0cb39573e52dafae8194e1d3242bf17170390b38b7f3bfb",
           "content_type": "application/json"
         }
       },
@@ -118,7 +118,7 @@
         },
         "artifact": {
           "path": "evidence/artifacts/planned-pilot-protocol.json",
-          "sha256": "dfb49c07bad927bc1c01f490e4191772400a944c6a1cdfda8c43328a57434482",
+          "sha256": "ed81b92a5d5f5ccf56a219b18b91f058b6e25dace34d394ac583deae0a09588f",
           "content_type": "application/json"
         }
       },

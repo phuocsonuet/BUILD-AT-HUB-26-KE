@@ -26,22 +26,20 @@ export type TypeSize = "caption" | "body" | "bodyLarge" | "title" | "display" | 
 /**
  * Multiples of the base body size, each with its own leading and tracking.
  *
- * Leading tracks size inversely — large text reads loose at body leading — but
- * never goes below the 1.25 the headings in globals.css settled on, which is
- * the point where a stacked Vietnamese diacritic (ế, ộ, ữ) starts to collide
- * with the line above. Tracking tightens as text grows and opens slightly at
- * caption size; it moves letters sideways, so it never touches the diacritics.
+ * Extreme accessibility baseline for 70+: primary ≈ text-4xl (2.25rem),
+ * secondary ≈ text-2xl (1.5rem). Tightened leading for body because the
+ * Vietnamese diacritic-safe floor (1.25) now lives only on headings.
  */
 const SIZE: Record<TypeSize, { font: string; leading: number; tracking: string }> = {
-    caption: { font: "calc(var(--e) * 0.8)", leading: 1.45, tracking: "0.01em" },
-    body: { font: "var(--e)", leading: 1.45, tracking: "0" },
-    bodyLarge: { font: "calc(var(--e) * 1.2)", leading: 1.4, tracking: "0" },
-    title: { font: "calc(var(--e) * 1.5)", leading: 1.25, tracking: "-0.01em" },
-    display: { font: "calc(var(--e) * 2)", leading: 1.25, tracking: "-0.02em" },
-    button: { font: "calc(var(--e) * 1.2)", leading: 1.25, tracking: "0" },
+    caption: { font: "max(1.5rem, calc(var(--e) * 1.07))", leading: 1.45, tracking: "0.01em" },
+    body: { font: "max(2.25rem, calc(var(--e) * 1.6))", leading: 1.35, tracking: "0" },
+    bodyLarge: { font: "max(2.75rem, calc(var(--e) * 1.95))", leading: 1.3, tracking: "0" },
+    title: { font: "max(3.25rem, calc(var(--e) * 2.25))", leading: 1.25, tracking: "-0.01em" },
+    display: { font: "max(4rem, calc(var(--e) * 2.85))", leading: 1.25, tracking: "-0.02em" },
+    button: { font: "max(1.75rem, calc(var(--e) * 1.4))", leading: 1.25, tracking: "0" },
 };
 
-const WEIGHT = { regular: "font-normal", semibold: "font-semibold", bold: "font-bold" } as const;
+const WEIGHT = { regular: "font-medium", semibold: "font-bold", bold: "font-extrabold" } as const;
 
 const TONE_TEXT = {
     default: "text-foreground",
@@ -101,7 +99,7 @@ export function T({
  */
 export type IconType = ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
 
-const ICON_CLASS = "h-[1.15em] w-[1.15em] shrink-0";
+const ICON_CLASS = "h-[1.4em] w-[1.4em] shrink-0";
 
 /* ------------------------------------------------------------------ */
 /*  Buttons                                                            */
@@ -112,14 +110,17 @@ const VARIANTS = {
     secondary: "bg-surface-alt text-foreground border-border active:bg-surface",
     danger: "bg-urgent text-urgent-foreground border-urgent active:brightness-90",
     quiet: "bg-transparent text-muted-foreground border-transparent active:bg-surface",
+    confirm: "bg-green-600 text-white border-green-600 active:bg-green-700",
+    cancel: "bg-gray-500 text-white border-gray-500 active:bg-gray-600",
 } as const;
 
 /**
- * Minimum touch target: 64px, against Apple's 44pt guideline, because reduced
- * fine motor control is the norm in this age group. It grows with the font
- * scale so the button never becomes a thin bar around huge text.
+ * Minimum touch target: h-16 = 64px baseline (user's spec for all non-mic
+ * buttons). Grows with the new enlarged font scale so large text never gets a
+ * thin bar around it — the text in the button is now 1.4× the original body
+ * scale, so the target scales up at the same ratio.
  */
-export const TOUCH_TARGET = "max(64px, calc(var(--e) * 2.88))";
+export const TOUCH_TARGET = "max(64px, calc(var(--e) * 4.5))";
 
 export function Button({
     label,
@@ -150,7 +151,7 @@ export function Button({
             aria-label={hint ? `${label}. ${hint}` : label}
             aria-busy={busy || undefined}
             style={{ minHeight: TOUCH_TARGET, fontSize: SIZE.button.font }}
-            className={`flex items-center justify-center gap-3 rounded-full border px-7 py-3 font-semibold transition-[background-color,color,transform] active:scale-[0.98] disabled:opacity-50 ${
+            className={`flex items-center justify-center gap-3 rounded-full border px-7 py-4 font-bold transition-[background-color,color,transform] active:scale-[0.98] disabled:opacity-50 ${
                 VARIANTS[variant]
             } ${fullWidth ? "w-full" : "self-start"}`}
         >

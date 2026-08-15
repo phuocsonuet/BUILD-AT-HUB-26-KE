@@ -603,3 +603,57 @@
         display: none;
     }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Elder micro: simple ripple + pulse on listen                       */
+/* ------------------------------------------------------------------ */
+
+/* Two expanding rings around the microphone button, staggered. Runs only
+   while something is actually listening — idle states keep the button flat.
+   Ripples share the same pulse duration as each other and use border color
+   so they never obscure the button underneath or eat click hits. */
+.mic-ripple {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    border: 3px solid currentColor;
+    opacity: 0;
+    transform: scale(0.85);
+}
+
+.mic-ripple-1 {
+    color: rgb(22 163 74 / 0.55);
+}
+
+.mic-ripple-2 {
+    color: rgb(22 163 74 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mic-ripple {
+        animation-name: mic-ripple;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        animation-iteration-count: infinite;
+    }
+
+    .mic-ripple-1 {
+        animation-duration: 1600ms;
+    }
+
+    .mic-ripple-2 {
+        animation-duration: 1600ms;
+        animation-delay: 800ms;
+    }
+}
+
+@keyframes mic-ripple {
+    0% {
+        opacity: 0.85;
+        transform: scale(0.85);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}

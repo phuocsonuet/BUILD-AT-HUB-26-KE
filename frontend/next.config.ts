@@ -1,8 +1,33 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 
-const AGENT = process.env.AGENT_ORIGIN || "http://localhost:3001";
-const ANALYTICS = process.env.ANALYTICS_ORIGIN || "http://localhost:8000";
+function readPortsFromSidecar() {
+    try {
+        const f = path.join(__dirname, "..", "scripts", "_ports.json");
+        if (!fs.existsSync(f)) return {};
+        const raw = fs.readFileSync(f, "utf8");
+        const obj = JSON.parse(raw);
+        return obj && typeof obj === "object" ? obj : {};
+    } catch {
+        return {};
+    }
+}
+
+const sidecarPorts = readPortsFromSidecar();
+
+function portFromEnvOrSidecar(envKey, sideKey, fallback) {
+    const envRaw = Number(process.env[envKey]);
+    if (envRaw && Number.isFinite(envRaw) && envRaw > 0 && envRaw < 65536) return envRaw;
+    const sRaw = Number(sidecarPorts[sideKey]);
+    if (sRaw && Number.isFinite(sRaw) && sRaw > 0 && sRaw < 65536) return sRaw;
+    return fallback;
+}
+
+const AGENT_PORT = portFromEnvOrSidecar("AGENT_PORT", "agent", 3001);
+const ANALYTICS_PORT = portFromEnvOrSidecar("ANALYTICS_PORT", "analytics", 8000);
+const AGENT = process.env.AGENT_ORIGIN || `http://localhost:${AGENT_PORT}`;
+const ANALYTICS = process.env.ANALYTICS_ORIGIN || `http://localhost:${ANALYTICS_PORT}`;
 
 const nextConfig: NextConfig = {
     // This app lives in a monorepo with a lockfile at the root too. Pin the root

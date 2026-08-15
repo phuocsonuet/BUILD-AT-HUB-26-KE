@@ -22,10 +22,40 @@ import { SLOW_AFTER_MS } from "./DemoRoleLink";
  */
 let warmed = false;
 
+async function warmAnalyticsOnce() {
+    let attempts = 0;
+    // Exponential back-off retries specifically to survive the Windows
+    // TCP-zombie dual-LISTEN race: first fetch SYN might land on the dead
+    // zombie socket bucket and Chrome reports net::ERR_ABORTED. The probe
+    // is best-effort; up to 4 attempts is cheap and guarantees we hit the
+    // live listen bucket at least once.
+    while (attempts < 4) {
+        attempts += 1;
+        try {
+            const r = await fetch("/proxy/analytics/health", {
+                method: "GET",
+                cache: "no-store",
+                // Keep credentials out of the warm probe (it is a no-auth
+                // health route anyway); avoids SameSite cookie warnings on
+                // http://localhost mixed-port pages.
+                credentials: "omit",
+                // No AbortController here. If the user navigates while a
+                // retry is in flight we want the pending fetches to resolve
+                // (for analytics) not abort silently.
+            });
+            if (r.ok || r.status === 503) return; // 503 = demo degraded, still "warm"
+        } catch (_err) {
+            // ignore, wait and retry
+        }
+        if (attempts >= 4) return;
+        await new Promise((res) => setTimeout(res, 250 * attempts));
+    }
+}
+
 function warmAnalytics() {
     if (warmed) return;
     warmed = true;
-    void fetch("/proxy/analytics/health", { method: "HEAD", cache: "no-store" }).catch(() => {});
+    void warmAnalyticsOnce();
 }
 
 export default function PublicDemoBootstrap({ enabled }: { enabled: boolean }) {

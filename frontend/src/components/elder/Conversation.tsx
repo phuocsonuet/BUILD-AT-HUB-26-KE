@@ -590,11 +590,11 @@ export default function Conversation({
     const listening = phase === "listening";
     const microphoneLabel = listening ? t("elder.voice.stop") : statusText;
     const statusHeading = {
-        idle: "Kề sẵn sàng",
-        preparing: "Kề đang mở micro",
-        listening: "Kề đang nghe",
+        idle: "Kề sẵn sàng nghe bác",
+        preparing: "Kề đang mở micro cho bác",
+        listening: "Kề đang nghe bác đây...",
         thinking: "Kề đang kiểm tra lại",
-        speaking: "Kề đang trả lời",
+        speaking: "Kề đang trả lời bác",
     }[phase];
     /*
      * The household's own honorific, not a hardcoded "Bà". These four lines
@@ -701,44 +701,46 @@ export default function Conversation({
 
                 {turns.length === 0 || phase !== "idle" ? (
                     <div className="flex flex-1 items-start justify-center sm:items-center sm:py-4">
-                        <div className={`w-full max-w-[40rem] rounded-[1.25rem] px-4 py-2 text-center shadow-sm sm:rounded-[1.75rem] sm:px-9 sm:py-7 ${
+                        <div className={`w-full max-w-[48rem] rounded-[2rem] px-6 py-8 text-center shadow-md sm:rounded-[2.25rem] sm:px-12 sm:py-10 ${
                             phase === "idle"
-                                ? "bg-surface ring-1 ring-border"
+                                ? "bg-surface ring-2 ring-border"
                                 : phase === "preparing"
-                                ? "bg-accent/60 ring-2 ring-primary/40 motion-safe:animate-pulse"
+                                ? "bg-green-50 ring-4 ring-green-600/40 motion-safe:animate-pulse"
                                 : phase === "listening"
-                                ? "bg-urgent-soft/80 ring-2 ring-urgent/50 motion-safe:animate-pulse"
+                                ? "bg-green-100 ring-4 ring-green-600/60 motion-safe:animate-pulse"
                                 : phase === "thinking"
-                                ? "bg-primary/5 ring-2 ring-primary/40"
-                                : "bg-field/5 ring-2 ring-field/40"
+                                ? "bg-green-50 ring-4 ring-green-600/40"
+                                : "bg-field/5 ring-4 ring-field/40"
                         }`}>
-                            <div className="flex justify-center mb-3">
+                            <div className="flex justify-center mb-8">
                                 {phase === "idle" ? (
-                                    <Mic className="h-[2em] w-[2em] text-primary" strokeWidth={2.25} aria-hidden />
+                                    <Mic className="h-[6rem] w-[6rem] text-green-600" strokeWidth={2} aria-hidden />
                                 ) : phase === "preparing" ? (
-                                    <Loader2 className="h-[2em] w-[2em] text-primary motion-safe:animate-spin" aria-hidden />
+                                    <Loader2 className="h-[6rem] w-[6rem] text-green-600 motion-safe:animate-spin" aria-hidden />
                                 ) : phase === "listening" ? (
-                                    <div className="flex flex-col items-center gap-2">
-                                        <Mic className="h-[2.2em] w-[2.2em] text-urgent" strokeWidth={2.5} aria-hidden />
-                                        <div className="flex items-end gap-1 h-[0.6em]">
-                                            <span className="h-[0.35em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "0ms" }} />
-                                            <span className="h-[0.5em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "150ms" }} />
-                                            <span className="h-[0.35em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "300ms" }} />
+                                    <div className="flex flex-col items-center gap-4">
+                                        <Mic className="h-[7rem] w-[7rem] text-green-600" strokeWidth={2.25} aria-hidden />
+                                        <div className="flex items-end gap-3 h-[1.6rem]">
+                                            <span className="h-[0.9rem] w-[0.9rem] rounded-full bg-green-600 motion-safe:animate-bounce" style={{ animationDelay: "0ms" }} />
+                                            <span className="h-[1.3rem] w-[0.9rem] rounded-full bg-green-600 motion-safe:animate-bounce" style={{ animationDelay: "150ms" }} />
+                                            <span className="h-[1.6rem] w-[0.9rem] rounded-full bg-green-600 motion-safe:animate-bounce" style={{ animationDelay: "300ms" }} />
+                                            <span className="h-[1.3rem] w-[0.9rem] rounded-full bg-green-600 motion-safe:animate-bounce" style={{ animationDelay: "450ms" }} />
+                                            <span className="h-[0.9rem] w-[0.9rem] rounded-full bg-green-600 motion-safe:animate-bounce" style={{ animationDelay: "600ms" }} />
                                         </div>
                                     </div>
                                 ) : phase === "thinking" ? (
-                                    <Hourglass className="h-[2em] w-[2em] text-primary" aria-hidden />
+                                    <Hourglass className="h-[6rem] w-[6rem] text-green-700" aria-hidden />
                                 ) : (
-                                    <Volume2 className="h-[2em] w-[2em] text-foreground" strokeWidth={2} aria-hidden />
+                                    <Volume2 className="h-[6rem] w-[6rem] text-foreground" strokeWidth={2} aria-hidden />
                                 )}
                             </div>
-                            <T size="body" center weight="semibold" tone="primary">
+                            <T size="title" center weight="bold" tone={phase === "listening" ? "primary" : "default"}>
                                 {statusHeading}
                             </T>
-                            <p className="mt-1 text-center text-[clamp(1rem,4.4vw,1.15rem)] leading-tight text-muted-foreground sm:hidden">
+                            <p className="mt-4 text-center text-[clamp(1.5rem,4.5vw,1.75rem)] leading-tight text-muted-foreground sm:hidden">
                                 {statusHint}
                             </p>
-                            <T size="bodyLarge" center tone="muted" className="mt-2 hidden sm:block">
+                            <T size="body" center tone="muted" className="mt-4 hidden sm:block">
                                 {statusHint}
                             </T>
 
@@ -749,10 +751,10 @@ export default function Conversation({
                                             key={prompt}
                                             type="button"
                                             onClick={() => void sendTypedText(prompt)}
-                                            style={{ minHeight: TOUCH_TARGET, fontSize: "var(--e)" }}
-                                            className="rounded-3xl border border-primary/20 bg-primary/5 px-5 py-3 text-left font-medium text-foreground transition-[background-color,transform] active:scale-[0.99] active:bg-primary/10"
+                                            style={{ minHeight: TOUCH_TARGET, fontSize: "max(1.5rem, calc(var(--e) * 1.2))" }}
+                                            className="rounded-3xl border-2 border-green-600/25 bg-green-50 px-6 py-5 text-left font-bold text-foreground transition-[background-color,transform] active:scale-[0.99] active:bg-green-100"
                                         >
-                                            “{prompt}”
+                                            "{prompt}"
                                         </button>
                                     ))}
                                 </div>
@@ -857,79 +859,91 @@ export default function Conversation({
                     </form>
                 ) : null}
 
-                <div className="mx-auto flex w-full max-w-[46rem] flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap">
+                <div className="mx-auto flex w-full max-w-[46rem] flex-col items-center justify-center gap-5">
                     {retryVoice && !listening && !busy ? (
                         <button
                             type="button"
                             onClick={() => void beginListening()}
-                            style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 0.85)" }}
-                            className="flex items-center justify-center gap-3 rounded-full border border-primary bg-background px-6 py-3 font-semibold text-primary transition-[background-color,transform] active:scale-[0.98] active:bg-accent"
+                            style={{ minHeight: TOUCH_TARGET, fontSize: "max(1.5rem, calc(var(--e) * 1.2))" }}
+                            className="w-full flex items-center justify-center gap-3 rounded-full border-2 border-green-600 bg-background px-7 py-4 font-bold text-green-700 transition-[background-color,transform] active:scale-[0.98] active:bg-green-50"
                         >
-                            <Mic className="h-[1.2em] w-[1.2em] shrink-0" strokeWidth={2.25} aria-hidden />
-                            Thử nói lại
+                            <Mic className="h-[1.4em] w-[1.4em] shrink-0" strokeWidth={2.25} aria-hidden />
+                            Thử nói lại với Kề
                         </button>
                     ) : null}
-                    <button
-                        type="button"
-                        onClick={() => void (listening ? finishListening() : beginListening())}
-                        disabled={busy || micDenied}
-                        aria-label={listening ? t("elder.voice.stop") : t("elder.voice.tap_to_talk")}
-                        aria-busy={busy || undefined}
-                        style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
-                        /* basis-full, not basis-[26rem]: at 26rem this button measured 471px
-                           and the row caps at 46rem, so the three actions wrapped 2+1 and left
-                           an orphan centred under the pair. The footer grew to 237px — taller
-                           than the 222px content pane above it, which is what was clipping the
-                           status card mid-round. The speak action owns its row on purpose now,
-                           and the two secondary actions share the one below. */
-                        className={`flex min-w-0 flex-none items-center justify-center gap-3 rounded-full px-7 py-4 font-semibold transition-[background-color,transform] active:scale-[0.99] disabled:opacity-55 sm:basis-full ${
-                            listening
-                                ? "bg-urgent text-urgent-foreground"
-                                : "bg-primary text-primary-foreground active:bg-primary-dark"
-                        }`}
-                    >
-                        <span className="flex h-[2.15em] w-[2.15em] shrink-0 items-center justify-center rounded-full bg-background/20">
-                            {listening ? (
-                                <Square className="h-[1.05em] w-[1.05em]" strokeWidth={2.5} aria-hidden />
-                            ) : (
-                                <Mic className="h-[1.25em] w-[1.25em]" strokeWidth={2} aria-hidden />
-                            )}
-                        </span>
-                        <span className="text-center">{microphoneLabel}</span>
-                    </button>
 
-                    {canRepeat ? (
-                        <Button
-                            label={t("elder.voice.repeat")}
-                            hint={t("elder.voice.repeat_hint")}
-                            Icon={Volume2}
-                            variant="secondary"
-                            fullWidth={false}
-                            onClick={repeat}
-                        />
-                    ) : null}
+                    {/*
+                     * Giant microphone: w-48 h-48 = 192px centered circle.
+                     * Always positioned as its own centred row; never shares a row
+                     * with secondary actions so it is never orphaned or squeezed.
+                     * Ripple ring overlays render only while phase === listening.
+                     */}
+                    <div className="relative flex items-center justify-center w-48 h-48 shrink-0">
+                        {listening ? (
+                            <>
+                                <span className="mic-ripple mic-ripple-1" aria-hidden />
+                                <span className="mic-ripple mic-ripple-2" aria-hidden />
+                            </>
+                        ) : null}
+                        <button
+                            type="button"
+                            onClick={() => void (listening ? finishListening() : beginListening())}
+                            disabled={busy || micDenied}
+                            aria-label={listening ? t("elder.voice.stop") : t("elder.voice.tap_to_talk")}
+                            aria-busy={busy || undefined}
+                            className={`relative flex w-48 h-48 shrink-0 flex-col items-center justify-center gap-2 rounded-full border-4 px-4 py-2 font-extrabold transition-[background-color,transform,border-color] active:scale-[0.97] disabled:opacity-55 ${
+                                listening
+                                    ? "bg-urgent text-urgent-foreground border-urgent"
+                                    : "bg-green-600 text-white border-green-600 active:bg-green-700"
+                            }`}
+                        >
+                            <span className={`flex ${listening ? "h-[3.6rem] w-[3.6rem]" : "h-[4.2rem] w-[4.2rem]"} shrink-0 items-center justify-center rounded-full ${listening ? "bg-background/20" : "bg-green-500/25"}`}>
+                                {listening ? (
+                                    <Square className="h-[2rem] w-[2rem]" strokeWidth={2.75} aria-hidden />
+                                ) : (
+                                    <Mic className="h-[2.6rem] w-[2.6rem]" strokeWidth={2.25} aria-hidden />
+                                )}
+                            </span>
+                            <span className="leading-tight text-center" style={{ fontSize: "max(1.25rem, calc(var(--e) * 1))" }}>
+                                {listening ? t("elder.voice.stop") : microphoneLabel}
+                            </span>
+                        </button>
+                    </div>
 
-                    <button
-                        type="button"
-                        onClick={onOpenUtilities}
-                        style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 0.85)" }}
-                        className="flex items-center justify-center gap-3 rounded-full bg-surface-alt px-6 py-3 font-semibold text-foreground transition-[background-color,transform] active:scale-[0.98] active:bg-surface"
-                    >
-                        <List className="h-[1.2em] w-[1.2em] shrink-0 text-primary" strokeWidth={2.25} aria-hidden />
-                        {t("elder.navigation.open")}
-                    </button>
+                    <div className="w-full flex flex-row flex-wrap items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap">
+                        {canRepeat ? (
+                            <Button
+                                label={t("elder.voice.repeat")}
+                                hint={t("elder.voice.repeat_hint")}
+                                Icon={Volume2}
+                                variant="secondary"
+                                fullWidth={false}
+                                onClick={repeat}
+                            />
+                        ) : null}
 
-                    <button
-                        type="button"
-                        onClick={() => setTypedOpen((open) => !open)}
-                        aria-expanded={typedOpen}
-                        aria-controls="elder-text-request"
-                        style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 0.85)" }}
-                        className="flex items-center justify-center gap-3 rounded-full bg-surface-alt px-6 py-3 font-semibold text-foreground transition-[background-color,transform] active:scale-[0.98] active:bg-surface"
-                    >
-                        <Keyboard className="h-[1.2em] w-[1.2em] shrink-0 text-primary" strokeWidth={2.25} aria-hidden />
-                        {typedOpen ? "Đóng ô nhập" : "Nhập thay cho nói"}
-                    </button>
+                        <button
+                            type="button"
+                            onClick={onOpenUtilities}
+                            style={{ minHeight: TOUCH_TARGET, fontSize: "max(1.5rem, calc(var(--e) * 1.1))" }}
+                            className="flex min-w-0 flex-[1_1_minmax(10rem,auto)] items-center justify-center gap-3 rounded-full border-2 border-border bg-surface-alt px-6 py-4 font-bold text-foreground transition-[background-color,transform] active:scale-[0.98] active:bg-surface"
+                        >
+                            <List className="h-[1.4em] w-[1.4em] shrink-0 text-green-700" strokeWidth={2.25} aria-hidden />
+                            {t("elder.navigation.open")}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setTypedOpen((open) => !open)}
+                            aria-expanded={typedOpen}
+                            aria-controls="elder-text-request"
+                            style={{ minHeight: TOUCH_TARGET, fontSize: "max(1.5rem, calc(var(--e) * 1.1))" }}
+                            className="flex min-w-0 flex-[1_1_minmax(10rem,auto)] items-center justify-center gap-3 rounded-full border-2 border-border bg-surface-alt px-6 py-4 font-bold text-foreground transition-[background-color,transform] active:scale-[0.98] active:bg-surface"
+                        >
+                            <Keyboard className="h-[1.4em] w-[1.4em] shrink-0 text-green-700" strokeWidth={2.25} aria-hidden />
+                            {typedOpen ? "Đóng ô nhập" : "Nhập thay cho nói"}
+                        </button>
+                    </div>
                 </div>
             </footer>
             {showConsent ? <VoiceConsent initial={consent} onSave={saveConsent} onClose={() => setShowConsent(false)} /> : null}
@@ -957,26 +971,29 @@ function TranscriptRepairPrompt({
     busy: boolean;
 }) {
     return (
-        <div className="rounded-3xl shadow-md p-6 sm:p-8 border border-warning/40 bg-warning-soft">
-            <StatusPill Icon={CircleHelp} label="Kề muốn xác nhận" tone="warning" />
-            <T size="body" tone="muted" className="mt-3">
-                Kề chưa thực hiện bất kỳ yêu cầu nào. Nếu đúng những gì bà nói, bấm Đúng rồi. Nếu chưa đúng, bấm Nói lại.
+        <div className="rounded-3xl shadow-lg p-8 sm:p-10 border-4 border-green-600/30 bg-green-50">
+            <StatusPill Icon={CircleHelp} label="Kề muốn xác nhận lại với bác" tone="warning" />
+            <T size="bodyLarge" tone="default" weight="bold" className="mt-5">
+                Có đúng ý bác không?
             </T>
-            <div className="mt-4 rounded-2xl bg-accent/40 p-4 sm:p-5 border border-accent/60">
+            <T size="body" tone="muted" className="mt-3">
+                Kề chưa thực hiện bất kỳ yêu cầu nào cho bác cả. Nếu đúng những gì bác nói, bấm Đúng rồi. Nếu chưa đúng, bấm Nói lại.
+            </T>
+            <div className="mt-6 rounded-3xl bg-white p-6 sm:p-8 border-2 border-green-600/40 shadow-sm">
                 <T size="bodyLarge" weight="bold">
                     Kề nghe là: “{candidate}”
                 </T>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 <button
                     type="button"
                     onClick={onConfirm}
                     disabled={busy}
                     aria-label="Đúng rồi"
-                    style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
-                    className="flex items-center justify-center gap-3 rounded-3xl border border-primary bg-primary px-7 py-4 sm:py-5 font-semibold text-primary-foreground transition-colors active:bg-primary-dark disabled:opacity-50"
+                    style={{ minHeight: "min(5rem, calc(var(--e) * 5))", fontSize: "max(1.85rem, calc(var(--e) * 1.55))" }}
+                    className="flex items-center justify-center gap-3 rounded-3xl border-2 border-green-600 bg-green-600 px-7 py-5 font-extrabold text-white transition-colors active:bg-green-700 disabled:opacity-50"
                 >
-                    <Check className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                    <Check className="h-[1.5em] w-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden />
                     Đúng rồi
                 </button>
                 <button
@@ -984,10 +1001,10 @@ function TranscriptRepairPrompt({
                     onClick={onRetry}
                     disabled={busy}
                     aria-label="Nói lại"
-                    style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
-                    className="flex items-center justify-center gap-3 rounded-3xl border border-border-strong bg-surface px-7 py-4 sm:py-5 font-semibold text-foreground transition-colors active:bg-surface-alt disabled:opacity-50"
+                    style={{ minHeight: "min(5rem, calc(var(--e) * 5))", fontSize: "max(1.85rem, calc(var(--e) * 1.55))" }}
+                    className="flex items-center justify-center gap-3 rounded-3xl border-2 border-gray-500 bg-gray-500 px-7 py-5 font-extrabold text-white transition-colors active:bg-gray-600 disabled:opacity-50"
                 >
-                    <Mic className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                    <Mic className="h-[1.5em] w-[1.5em] shrink-0" strokeWidth={2.5} aria-hidden />
                     Nói lại
                 </button>
             </div>
@@ -1254,81 +1271,81 @@ function ActionCard({
             {pending ? (
                 state === "pending_elder" ? (
                     <>
-                        <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                        <div className="flex flex-col gap-3 rounded-3xl p-6 bg-green-50 border-2 border-green-600/40 mt-4 mb-4">
                             <StatusPill
                                 Icon={pending.Icon}
                                 label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
                                 tone={pending.tone}
                             />
-                            <T size="bodyLarge" weight="semibold">
-                                Bà đồng ý tiếp tục việc này không ạ?
+                            <T size="bodyLarge" weight="bold">
+                                Có đúng ý bác không?
                             </T>
                         </div>
-                        <div className="mt-2 grid gap-3 sm:grid-cols-3">
-                            <Button label="Đồng ý" Icon={Check} busy={deciding} onClick={onConfirm} />
+                        <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                            <Button label="Đồng ý" Icon={Check} variant="confirm" busy={deciding} onClick={onConfirm} />
                             <Button
                                 label="Nói lại"
                                 Icon={Mic}
-                                variant="secondary"
+                                variant="cancel"
                                 disabled={deciding}
                                 onClick={onRetry}
                             />
                             <Button
                                 label="Hủy"
                                 Icon={X}
-                                variant="quiet"
+                                variant="cancel"
                                 disabled={deciding}
                                 onClick={onCancel}
                             />
                         </div>
                     </>
                 ) : state === "pending_caregiver" ? (
-                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                    <div className="flex flex-col gap-3 rounded-3xl p-6 bg-accent/20 border-2 border-accent/40 mt-4 mb-4">
                         <StatusPill
                             Icon={pending.Icon}
                             label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
                             tone={pending.tone}
                         />
-                        <T size="caption" tone="muted">
+                        <T size="body" tone="muted">
                             Yêu cầu đã được gửi cho người thân. Việc này chưa được thực hiện.
                         </T>
                     </div>
                 ) : state === "approved" || state === "executing" ? (
-                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                    <div className="flex flex-col gap-3 rounded-3xl p-6 bg-accent/20 border-2 border-accent/40 mt-4 mb-4">
                         <StatusPill
                             Icon={pending.Icon}
                             label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
                             tone={pending.tone}
                         />
-                        <T size="caption" tone="muted">
+                        <T size="body" tone="muted">
                             Việc này đang được xử lý và chưa hoàn tất.
                         </T>
                     </div>
                 ) : state === "cancelled" ? (
-                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                    <div className="flex flex-col gap-3 rounded-3xl p-6 bg-accent/20 border-2 border-accent/40 mt-4 mb-4">
                         <StatusPill
                             Icon={pending.Icon}
                             label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
                             tone={pending.tone}
                         />
-                        <T size="caption" tone="muted">
+                        <T size="body" tone="muted">
                             Yêu cầu đã được hủy.
                         </T>
                     </div>
                 ) : (
-                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                    <div className="flex flex-col gap-3 rounded-3xl p-6 bg-accent/20 border-2 border-accent/40 mt-4 mb-4">
                         <StatusPill
                             Icon={pending.Icon}
                             label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
                             tone={pending.tone}
                         />
-                        <T size="caption" tone="muted">
+                        <T size="body" tone="muted">
                             {t("action.not_done_yet")}
                         </T>
                     </div>
                 )
             ) : settled ? (
-                <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                <div className="flex flex-col gap-3 rounded-3xl p-6 bg-green-50 border-2 border-green-600/40 mt-4 mb-4">
                     <StatusPill Icon={Check} label={t("action.state.completed")} tone="success" />
                 </div>
             ) : null}
