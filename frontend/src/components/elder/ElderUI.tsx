@@ -191,10 +191,22 @@ const CARD_TONES = {
     success: "bg-ok-soft border-ok",
 } as const;
 
-export function Card({ children, tone = "neutral" }: { children: ReactNode; tone?: keyof typeof CARD_TONES }) {
+export function Card({
+    children,
+    tone = "neutral",
+    className = "",
+}: {
+    children: ReactNode;
+    tone?: keyof typeof CARD_TONES;
+    className?: string;
+}) {
     // gap-2.5, not 1.5: every caller opens with a `bodyLarge` heading, and at
     // this type scale 1.5 crowded it against the content below.
-    return <div className={`flex flex-col gap-2.5 rounded-2xl border p-5 ${CARD_TONES[tone]}`}>{children}</div>;
+    return (
+        <div className={`flex flex-col gap-2.5 rounded-2xl border p-5 ${CARD_TONES[tone]} ${className}`.trim()}>
+            {children}
+        </div>
+    );
 }
 
 const PILL_TONES = {

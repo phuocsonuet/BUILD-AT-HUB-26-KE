@@ -239,7 +239,7 @@ function UtilityNavigation({ onOpen, onHelp }: { onOpen: (sheet: SheetName) => v
                         style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 0.9)" }}
                         className="flex items-center gap-4 border-b border-border px-1 py-5 text-left font-semibold text-foreground transition-[background-color,transform] last:border-b-0 active:scale-[0.99] active:bg-surface"
                     >
-                        <span className="flex h-[2.15em] w-[2.15em] shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                        <span className="flex h-[2.6em] w-[2.6em] shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">
                             <Icon className="h-[1.3em] w-[1.3em]" strokeWidth={2} aria-hidden />
                         </span>
                         <span>{t(labelKey)}</span>
@@ -536,7 +536,7 @@ function Help({ onClose }: { onClose: () => void }) {
                     <>
                         <ScreenHeader title={t("elder.help.title")} onBack={onClose} backLabel={t("common.back")} />
 
-                        <Card>
+                        <Card className="rounded-3xl">
                             <T size="bodyLarge" weight="semibold">
                                 Kề có thể giúp gì?
                             </T>
@@ -562,14 +562,19 @@ function Help({ onClose }: { onClose: () => void }) {
                                     variant="danger"
                                     onClick={() => setConfirming("family")}
                                 />
-                                <Button
-                                    label={t("family.call", { name_family: family.name })}
-                                    Icon={Phone}
+                                <button
+                                    type="button"
                                     onClick={() => setConfirming("family")}
-                                />
+                                    aria-label={t("family.call", { name_family: family.name })}
+                                    style={{ minHeight: "max(96px, calc(var(--e) * 4.32))", fontSize: "calc(var(--e) * 1.5)" }}
+                                    className="flex items-center justify-center gap-4 rounded-3xl border-2 border-primary bg-primary px-8 py-6 font-semibold text-primary-foreground transition-[background-color,transform] active:scale-[0.98] active:bg-primary-dark"
+                                >
+                                    <Phone className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                                    {t("family.call", { name_family: family.name })}
+                                </button>
                             </>
                         ) : contacts ? (
-                            <Card tone="warning">
+                            <Card tone="warning" className="rounded-3xl">
                                 <T size="bodyLarge" weight="semibold">
                                     Chưa có số điện thoại của người thân
                                 </T>
@@ -580,14 +585,18 @@ function Help({ onClose }: { onClose: () => void }) {
                             </Card>
                         ) : null}
 
-                        <Card tone="danger">
+                        <Card tone="danger" className="rounded-3xl">
                             <T>{t("elder.help.emergency_disclaimer", emergencyVars)}</T>
-                            <Button
-                                label={t("elder.help.call_emergency", emergencyVars)}
-                                Icon={Ambulance}
-                                variant="danger"
+                            <button
+                                type="button"
                                 onClick={() => setConfirming("emergency")}
-                            />
+                                aria-label={t("elder.help.call_emergency", emergencyVars)}
+                                style={{ minHeight: "max(96px, calc(var(--e) * 4.32))", fontSize: "calc(var(--e) * 1.5)" }}
+                                className="mt-3 flex items-center justify-center gap-4 rounded-3xl border-2 border-urgent bg-urgent px-8 py-6 font-semibold text-urgent-foreground transition-[background-color,transform] active:scale-[0.98] active:brightness-90"
+                            >
+                                <Ambulance className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                                {t("elder.help.call_emergency", emergencyVars)}
+                            </button>
                         </Card>
                     </>
                 )}
@@ -625,7 +634,7 @@ function ConfirmCall({
 
     return (
         <div className="flex flex-1 flex-col justify-center gap-5">
-            <Card tone={tone}>
+            <Card tone={tone} className="rounded-3xl">
                 <T size="title" weight="bold" center>
                     {title}
                 </T>
@@ -645,22 +654,22 @@ function ConfirmCall({
              * had no way to tell which number was about to ring.
              */}
             {phone ? (
-                <T size="title" weight="bold" center>
+                <div className="text-center text-2xl font-bold text-foreground" style={{ fontSize: "clamp(1.5rem, 8vw, 2.25rem)" }}>
                     {phone}
-                </T>
+                </div>
             ) : null}
 
             {phone ? (
                 <a
                     href={`tel:${phone}`}
-                    style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
-                    className={`flex items-center justify-center gap-3 rounded-3xl border-2 px-7 py-3 font-semibold ${
+                    style={{ minHeight: "max(96px, calc(var(--e) * 4.32))", fontSize: "calc(var(--e) * 1.5)" }}
+                    className={`flex items-center justify-center gap-4 rounded-3xl border-2 px-8 py-6 font-semibold transition-[background-color,transform] active:scale-[0.98] ${
                         tone === "danger"
                             ? "border-urgent bg-urgent text-urgent-foreground active:brightness-90"
                             : "border-primary bg-primary text-primary-foreground active:bg-primary-dark"
                     }`}
                 >
-                    <Phone className="h-[1.15em] w-[1.15em] shrink-0" strokeWidth={2} aria-hidden />
+                    <Phone className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
                     {t("elder.confirm.yes")}
                 </a>
             ) : null}

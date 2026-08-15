@@ -27,7 +27,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Pill, Users, Receipt, Save, Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import {
+    User,
+    Pill,
+    Users,
+    Receipt,
+    Save,
+    Plus,
+    Trash2,
+    Loader2,
+    AlertCircle,
+    Mic,
+    ShieldX,
+} from "lucide-react";
 import {
     configApi,
     type UserProfile,
@@ -104,6 +116,28 @@ function billDue(bill: BillReminder): string {
     return "";
 }
 
+function PageHeader({
+    title,
+    subtitle,
+    eyebrow,
+}: {
+    title: string;
+    subtitle?: string;
+    eyebrow?: string;
+}) {
+    return (
+        <div>
+            {eyebrow ? (
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {eyebrow}
+                </p>
+            ) : null}
+            <h1 className="mt-1 text-2xl font-bold">{title}</h1>
+            {subtitle ? <p className="mt-1.5 text-muted-foreground">{subtitle}</p> : null}
+        </div>
+    );
+}
+
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
@@ -153,10 +187,11 @@ export default function SettingsPage() {
 
     return (
         <main className="mx-auto max-w-5xl space-y-6 px-4 pb-16 pt-6 sm:px-6">
-            <div>
-                <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
-                <p className="mt-0.5 text-muted-foreground">{t("settings.subtitle")}</p>
-            </div>
+            <PageHeader
+                title="Cài đặt"
+                subtitle="Quản lý thông tin Kề dùng để giúp ông bà mỗi ngày."
+                eyebrow="Cấu hình gia đình"
+            />
 
             {error ? (
                 <div
@@ -171,35 +206,39 @@ export default function SettingsPage() {
                 </div>
             ) : null}
 
-            <Tabs defaultValue="profile" className="space-y-6">
+            <Tabs defaultValue="account" className="space-y-6">
                 <TabsList className="rounded-lg bg-surface-alt p-1">
-                    <TabsTrigger value="profile" className="gap-2">
+                    <TabsTrigger value="account" className="gap-2">
                         <User className="h-4 w-4" aria-hidden />
-                        {t("settings.tab.profile")}
+                        Tài khoản
                     </TabsTrigger>
-                    <TabsTrigger value="medications" className="gap-2">
-                        <Pill className="h-4 w-4" aria-hidden />
-                        {t("settings.tab.medications")}
-                    </TabsTrigger>
-                    <TabsTrigger value="contacts" className="gap-2">
+                    <TabsTrigger value="care-recipient" className="gap-2">
                         <Users className="h-4 w-4" aria-hidden />
-                        {t("settings.tab.contacts")}
+                        Người được chăm sóc
                     </TabsTrigger>
-                    <TabsTrigger value="bills" className="gap-2">
+                    <TabsTrigger value="notifications" className="gap-2">
                         <Receipt className="h-4 w-4" aria-hidden />
-                        {t("settings.tab.bills")}
+                        Thông báo &amp; nhắc nhở
+                    </TabsTrigger>
+                    <TabsTrigger value="privacy" className="gap-2">
+                        <ShieldX className="h-4 w-4" aria-hidden />
+                        Quyền riêng tư &amp; dữ liệu
                     </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="profile" className="mt-0">
+                <TabsContent value="account" className="mt-0 space-y-4">
+                    <Card className="rounded-xl border border-border bg-surface p-4 shadow-none">
+                        <p className="text-sm text-muted-foreground">
+                            Bạn đang xem cài đặt cho người thân. Xoá dữ liệu hoặc thay đổi quyền riêng tư ở mục riêng biệt.
+                        </p>
+                    </Card>
+
                     <Card className="bg-card shadow-sm">
                         <CardHeader>
                             <CardTitle className="text-lg">{t("settings.profile.title")}</CardTitle>
                             <p className="text-sm text-muted-foreground">{t("settings.profile.subtitle")}</p>
                         </CardHeader>
                         <CardContent>
-                            {/* The profile is a single record, so it saves in place
-                                rather than through the add/edit cycle below. */}
                             <RecordForm
                                 fields={PROFILE_FIELDS}
                                 initial={profile as Draft}
@@ -224,64 +263,95 @@ export default function SettingsPage() {
                     </Card>
                 </TabsContent>
 
-                <TabsContent value="medications" className="mt-0">
-                    <Collection
-                        title={t("settings.med.title")}
-                        subtitle={t("settings.med.subtitle")}
-                        addLabel={t("settings.med.add")}
-                        emptyLabel={t("settings.med.none")}
-                        fields={MED_FIELDS}
-                        items={medications}
-                        onError={setError}
-                        summary={(m) => (
-                            <>
-                                <p className="font-medium">{m.name}</p>
-                                <p className="text-sm text-muted-foreground">
-                                    {[m.dosage, m.frequency, m.time_of_day].filter(Boolean).join(" · ")}
-                                </p>
-                                {m.notes ? <p className="mt-0.5 text-xs text-muted-foreground">{m.notes}</p> : null}
-                            </>
-                        )}
-                        onAdd={(d) => configApi.postMedication(d as Partial<Medication>)}
-                        onSave={(id, d) => configApi.putMedication(id, d as Partial<Medication>)}
-                        onDelete={configApi.deleteMedication}
-                        setItems={setMedications}
-                    />
+                <TabsContent value="care-recipient" className="mt-0">
+                    <Card className="bg-card shadow-sm">
+                        <CardHeader>
+                            <CardTitle className="text-lg">Người được chăm sóc</CardTitle>
+                            <p className="text-sm text-muted-foreground">
+                                Thông tin về thuốc dùng và người liên hệ khẩn cấp.
+                            </p>
+                        </CardHeader>
+                        <CardContent>
+                            <Tabs defaultValue="medications" className="space-y-4">
+                                <TabsList variant="line" className="w-full justify-start border-b border-border rounded-none pb-0 p-0">
+                                    <TabsTrigger value="medications" className="gap-2">
+                                        <Pill className="h-4 w-4" aria-hidden />
+                                        {t("settings.tab.medications")}
+                                    </TabsTrigger>
+                                    <TabsTrigger value="contacts-inner" className="gap-2">
+                                        <Users className="h-4 w-4" aria-hidden />
+                                        {t("settings.tab.contacts")}
+                                    </TabsTrigger>
+                                </TabsList>
+
+                                <TabsContent value="medications" className="mt-0">
+                                    <CollectionInner
+                                        title={t("settings.med.title")}
+                                        subtitle={t("settings.med.subtitle")}
+                                        addLabel={t("settings.med.add")}
+                                        emptyLabel={t("settings.med.none")}
+                                        fields={MED_FIELDS}
+                                        items={medications}
+                                        onError={setError}
+                                        summary={(m) => (
+                                            <>
+                                                <p className="font-medium">{m.name}</p>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {[m.dosage, m.frequency, m.time_of_day].filter(Boolean).join(" · ")}
+                                                </p>
+                                                {m.notes ? <p className="mt-0.5 text-xs text-muted-foreground">{m.notes}</p> : null}
+                                            </>
+                                        )}
+                                        onAdd={(d) => configApi.postMedication(d as Partial<Medication>)}
+                                        onSave={(id, d) => configApi.putMedication(id, d as Partial<Medication>)}
+                                        onDelete={configApi.deleteMedication}
+                                        setItems={setMedications}
+                                    />
+                                </TabsContent>
+
+                                <TabsContent value="contacts-inner" className="mt-0">
+                                    <CollectionInner
+                                        title={t("settings.contact.title")}
+                                        subtitle={t("settings.contact.subtitle")}
+                                        addLabel={t("settings.contact.add")}
+                                        emptyLabel={t("settings.contact.none")}
+                                        fields={CONTACT_FIELDS}
+                                        items={contacts}
+                                        onError={setError}
+                                        summary={(c) => (
+                                            <>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="font-medium">{c.name}</p>
+                                                    {c.is_primary ? (
+                                                        <Badge className="border-0 bg-accent text-xs text-primary">
+                                                            {t("settings.contact.primary")}
+                                                        </Badge>
+                                                    ) : null}
+                                                </div>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {[c.relation, c.phone].filter(Boolean).join(" · ")}
+                                                </p>
+                                                {c.email ? <p className="text-xs text-muted-foreground">{c.email}</p> : null}
+                                            </>
+                                        )}
+                                        onAdd={(d) => configApi.postEmergencyContact(d as Partial<EmergencyContact>)}
+                                        onSave={(id, d) => configApi.putEmergencyContact(id, d as Partial<EmergencyContact>)}
+                                        onDelete={configApi.deleteEmergencyContact}
+                                        setItems={setContacts}
+                                    />
+                                </TabsContent>
+                            </Tabs>
+                        </CardContent>
+                    </Card>
                 </TabsContent>
 
-                <TabsContent value="contacts" className="mt-0">
-                    <Collection
-                        title={t("settings.contact.title")}
-                        subtitle={t("settings.contact.subtitle")}
-                        addLabel={t("settings.contact.add")}
-                        emptyLabel={t("settings.contact.none")}
-                        fields={CONTACT_FIELDS}
-                        items={contacts}
-                        onError={setError}
-                        summary={(c) => (
-                            <>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <p className="font-medium">{c.name}</p>
-                                    {c.is_primary ? (
-                                        <Badge className="border-0 bg-accent text-xs text-primary">
-                                            {t("settings.contact.primary")}
-                                        </Badge>
-                                    ) : null}
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                    {[c.relation, c.phone].filter(Boolean).join(" · ")}
-                                </p>
-                                {c.email ? <p className="text-xs text-muted-foreground">{c.email}</p> : null}
-                            </>
-                        )}
-                        onAdd={(d) => configApi.postEmergencyContact(d as Partial<EmergencyContact>)}
-                        onSave={(id, d) => configApi.putEmergencyContact(id, d as Partial<EmergencyContact>)}
-                        onDelete={configApi.deleteEmergencyContact}
-                        setItems={setContacts}
-                    />
-                </TabsContent>
+                <TabsContent value="notifications" className="mt-0 space-y-4">
+                    <Card className="rounded-xl border border-border bg-surface p-4 shadow-none">
+                        <p className="text-sm">
+                            💡 Kề nhắc ông bà và nhắn cho bạn khi đến hạn. Tất cả nhắc nhở đều ghi nhận nội bộ; không gọi điện tự động đến ông bà hoặc chuyển khoản ngân hàng.
+                        </p>
+                    </Card>
 
-                <TabsContent value="bills" className="mt-0">
                     <Collection
                         title={t("settings.bill.title")}
                         subtitle={t("settings.bill.subtitle")}
@@ -311,14 +381,237 @@ export default function SettingsPage() {
                         setItems={setBills}
                     />
                 </TabsContent>
+
+                <TabsContent value="privacy" className="mt-0">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <Card className="bg-card shadow-sm">
+                            <CardContent className="pt-6">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface">
+                                        <Mic className="h-5 w-5 text-primary" aria-hidden />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Giọng nói không lưu</p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Bản ghi âm luôn xoá sau khi xử lý. Kề chỉ lưu bản chữ khi ông bà đồng ý.
+                                        </p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="bg-card shadow-sm">
+                            <CardContent className="pt-6">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface">
+                                        <Users className="h-5 w-5 text-primary" aria-hidden />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Chia sẻ với người thân</p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Chỉ trạng thái cần thiết mới được gia đình xem — không có tất cả lời nói.
+                                        </p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="bg-card shadow-sm">
+                            <CardContent className="pt-6">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface">
+                                        <ShieldX className="h-5 w-5 text-primary" aria-hidden />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Không có chẩn đoán y khoa</p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Kề không đo sức khoẻ, không kê thuốc, không kết luận bệnh.
+                                        </p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="bg-card shadow-sm">
+                            <CardContent className="pt-6">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface">
+                                        <Trash2 className="h-5 w-5 text-primary" aria-hidden />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Xoá dữ liệu của gia đình</p>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            Liên hệ người quản lý hộ gia đình để yêu cầu xoá toàn bộ dữ liệu.
+                                        </p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </TabsContent>
             </Tabs>
         </main>
     );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Collection: list + add + edit + delete, once                        */
+/*  Collection: list + add + edit + delete, once                       */
 /* ------------------------------------------------------------------ */
+
+function CollectionInner<T extends { _id: string }>({
+    title,
+    subtitle,
+    addLabel,
+    emptyLabel,
+    fields,
+    items,
+    summary,
+    onAdd,
+    onSave,
+    onDelete,
+    setItems,
+    onError,
+}: {
+    title: string;
+    subtitle: string;
+    addLabel: string;
+    emptyLabel: string;
+    fields: FieldSpec[];
+    items: T[];
+    summary: (item: T) => React.ReactNode;
+    onAdd: (draft: Draft) => Promise<T>;
+    onSave: (id: string, draft: Draft) => Promise<T>;
+    onDelete: (id: string) => Promise<unknown>;
+    setItems: React.Dispatch<React.SetStateAction<T[]>>;
+    onError: (msg: string) => void;
+}) {
+    const [editing, setEditing] = useState<string | null>(null);
+    const [confirming, setConfirming] = useState<string | null>(null);
+    const [busy, setBusy] = useState<string | null>(null);
+
+    return (
+        <div className="space-y-4">
+            <div className="space-y-1">
+                <h3 className="text-base font-semibold">{title}</h3>
+                <p className="text-sm text-muted-foreground">{subtitle}</p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-surface p-4">
+                <p className="mb-3 text-sm font-medium">{addLabel}</p>
+                <RecordForm
+                    fields={fields}
+                    initial={{}}
+                    submitLabel={t("common.add")}
+                    submitIcon={<Plus className="h-4 w-4" aria-hidden />}
+                    busy={busy === "add"}
+                    onSubmit={async (draft) => {
+                        setBusy("add");
+                        try {
+                            const created = await onAdd(draft);
+                            setItems((prev) => [...prev, created]);
+                            return true;
+                        } catch (e) {
+                            onError(message(e, t("settings.error.save")));
+                            return false;
+                        } finally {
+                            setBusy(null);
+                        }
+                    }}
+                />
+            </div>
+
+            <div className="space-y-2">
+                {items.map((item) =>
+                    editing === item._id ? (
+                        <div key={item._id} className="rounded-xl border border-primary/40 bg-accent p-4">
+                            <RecordForm
+                                fields={fields}
+                                initial={item as unknown as Draft}
+                                submitLabel={t("common.save")}
+                                submitIcon={<Save className="h-4 w-4" aria-hidden />}
+                                busy={busy === item._id}
+                                resetAfterSubmit={false}
+                                onCancel={() => setEditing(null)}
+                                onSubmit={async (draft) => {
+                                    setBusy(item._id);
+                                    try {
+                                        const updated = await onSave(item._id, draft);
+                                        setItems((prev) => prev.map((p) => (p._id === item._id ? updated : p)));
+                                        setEditing(null);
+                                        return true;
+                                    } catch (e) {
+                                        onError(message(e, t("settings.error.save")));
+                                        return false;
+                                    } finally {
+                                        setBusy(null);
+                                    }
+                                }}
+                            />
+                        </div>
+                    ) : (
+                        <div
+                            key={item._id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-4"
+                        >
+                            <div className="min-w-0">{summary(item)}</div>
+
+                            {confirming === item._id ? (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium">{t("common.confirm_delete")}</span>
+                                    <Button
+                                        size="sm"
+                                        variant="destructive"
+                                        disabled={busy === item._id}
+                                        onClick={async () => {
+                                            setBusy(item._id);
+                                            try {
+                                                await onDelete(item._id);
+                                                setItems((prev) => prev.filter((p) => p._id !== item._id));
+                                            } catch (e) {
+                                                onError(message(e, t("settings.error.delete")));
+                                            } finally {
+                                                setBusy(null);
+                                                setConfirming(null);
+                                            }
+                                        }}
+                                    >
+                                        {t("common.delete")}
+                                    </Button>
+                                    <Button size="sm" variant="outline" onClick={() => setConfirming(null)}>
+                                        {t("common.no")}
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={Boolean(busy)}
+                                        onClick={() => setEditing(item._id)}
+                                    >
+                                        {t("common.edit")}
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label={t("common.delete")}
+                                        className="text-urgent hover:bg-urgent-soft hover:text-urgent"
+                                        disabled={Boolean(busy)}
+                                        onClick={() => setConfirming(item._id)}
+                                    >
+                                        <Trash2 className="h-4 w-4" aria-hidden />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    ),
+                )}
+
+                {items.length === 0 ? <p className="py-2 text-sm text-muted-foreground">{emptyLabel}</p> : null}
+            </div>
+        </div>
+    );
+}
 
 function Collection<T extends { _id: string }>({
     title,
@@ -348,7 +641,6 @@ function Collection<T extends { _id: string }>({
     onError: (msg: string) => void;
 }) {
     const [editing, setEditing] = useState<string | null>(null);
-    /** Which row has been asked to delete but not yet confirmed. */
     const [confirming, setConfirming] = useState<string | null>(null);
     const [busy, setBusy] = useState<string | null>(null);
 
@@ -418,9 +710,6 @@ function Collection<T extends { _id: string }>({
                             >
                                 <div className="min-w-0">{summary(item)}</div>
 
-                                {/* Two-step delete, in place. The English
-                                    `confirm()` this replaces blocked the page and
-                                    could not be styled or translated. */}
                                 {confirming === item._id ? (
                                     <div className="flex items-center gap-2">
                                         <span className="text-sm font-medium">{t("common.confirm_delete")}</span>
@@ -499,7 +788,6 @@ function RecordForm({
     submitLabel: string;
     submitIcon?: React.ReactNode;
     busy?: boolean;
-    /** Resolves true when the record was accepted, so the form knows to clear. */
     onSubmit: (draft: Draft) => Promise<boolean>;
     onCancel?: () => void;
     resetAfterSubmit?: boolean;
@@ -507,12 +795,6 @@ function RecordForm({
     const [draft, setDraft] = useState<Draft>(initial);
     const set = (key: string, value: Draft[string]) => setDraft((d) => ({ ...d, [key]: value }));
 
-    /*
-     * Ids have to be unique per form, not per field. The add form and an open
-     * edit form are on the page at once, so a bare id="name" appeared twice and
-     * both labels pointed at whichever input the browser found first — clicking
-     * the edit form's label focused the add form's box.
-     */
     const uid = useId();
     const fieldId = (key: string) => `${uid}-${key}`;
 

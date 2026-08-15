@@ -5,6 +5,12 @@
 
 import vi from "../../../shared/locales/vi.json";
 import en from "../../../shared/locales/en.json";
+import {
+  CARE_CASE_STATUS_LABELS,
+  ACTION_STATE_LABELS,
+  UNKNOWN_STATUS,
+  type StatusDescription,
+} from "@/components/StatusMapping";
 
 export type Locale = "vi" | "en";
 
@@ -152,3 +158,17 @@ export const ACTION_LABELS: Record<string, string> = {
     continue_checkins: "Tiếp tục hỏi thăm như thường",
     retry_next_checkin: "Thử lại vào lần hỏi thăm sau",
 };
+
+export function describeCareCaseStatus(status: string): StatusDescription {
+    if (status && status in CARE_CASE_STATUS_LABELS) {
+        return CARE_CASE_STATUS_LABELS[status as keyof typeof CARE_CASE_STATUS_LABELS];
+    }
+    return UNKNOWN_STATUS;
+}
+
+export function describeActionState(status: string): StatusDescription {
+    if (status && status in ACTION_STATE_LABELS) {
+        return ACTION_STATE_LABELS[status as keyof typeof ACTION_STATE_LABELS];
+    }
+    return UNKNOWN_STATUS;
+}

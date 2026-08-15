@@ -24,9 +24,11 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
     Check,
     CircleHelp,
+    Clock,
     Hourglass,
     Keyboard,
     List,
+    Loader2,
     Mic,
     Phone,
     Send,
@@ -699,7 +701,37 @@ export default function Conversation({
 
                 {turns.length === 0 || phase !== "idle" ? (
                     <div className="flex flex-1 items-start justify-center sm:items-center sm:py-4">
-                        <div className="w-full max-w-[40rem] rounded-[1.25rem] bg-surface px-4 py-2 text-center shadow-sm sm:rounded-[1.75rem] sm:px-9 sm:py-7">
+                        <div className={`w-full max-w-[40rem] rounded-[1.25rem] px-4 py-2 text-center shadow-sm sm:rounded-[1.75rem] sm:px-9 sm:py-7 ${
+                            phase === "idle"
+                                ? "bg-surface ring-1 ring-border"
+                                : phase === "preparing"
+                                ? "bg-accent/60 ring-2 ring-primary/40 motion-safe:animate-pulse"
+                                : phase === "listening"
+                                ? "bg-urgent-soft/80 ring-2 ring-urgent/50 motion-safe:animate-pulse"
+                                : phase === "thinking"
+                                ? "bg-primary/5 ring-2 ring-primary/40"
+                                : "bg-field/5 ring-2 ring-field/40"
+                        }`}>
+                            <div className="flex justify-center mb-3">
+                                {phase === "idle" ? (
+                                    <Mic className="h-[2em] w-[2em] text-primary" strokeWidth={2.25} aria-hidden />
+                                ) : phase === "preparing" ? (
+                                    <Loader2 className="h-[2em] w-[2em] text-primary motion-safe:animate-spin" aria-hidden />
+                                ) : phase === "listening" ? (
+                                    <div className="flex flex-col items-center gap-2">
+                                        <Mic className="h-[2.2em] w-[2.2em] text-urgent" strokeWidth={2.5} aria-hidden />
+                                        <div className="flex items-end gap-1 h-[0.6em]">
+                                            <span className="h-[0.35em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "0ms" }} />
+                                            <span className="h-[0.5em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "150ms" }} />
+                                            <span className="h-[0.35em] w-[0.35em] rounded-full bg-urgent motion-safe:animate-bounce" style={{ animationDelay: "300ms" }} />
+                                        </div>
+                                    </div>
+                                ) : phase === "thinking" ? (
+                                    <Hourglass className="h-[2em] w-[2em] text-primary" aria-hidden />
+                                ) : (
+                                    <Volume2 className="h-[2em] w-[2em] text-foreground" strokeWidth={2} aria-hidden />
+                                )}
+                            </div>
                             <T size="body" center weight="semibold" tone="primary">
                                 {statusHeading}
                             </T>
@@ -718,7 +750,7 @@ export default function Conversation({
                                             type="button"
                                             onClick={() => void sendTypedText(prompt)}
                                             style={{ minHeight: TOUCH_TARGET, fontSize: "var(--e)" }}
-                                            className="rounded-2xl border border-border bg-background px-5 py-3 text-left font-medium text-foreground transition-[background-color,transform] active:scale-[0.99] active:bg-surface-alt"
+                                            className="rounded-3xl border border-primary/20 bg-primary/5 px-5 py-3 text-left font-medium text-foreground transition-[background-color,transform] active:scale-[0.99] active:bg-primary/10"
                                         >
                                             “{prompt}”
                                         </button>
@@ -737,23 +769,32 @@ export default function Conversation({
                         >
                             <div
                                 role={turn.isError ? "alert" : undefined}
-                                className={`max-w-[88%] rounded-2xl px-6 py-5 ${
+                                className={`max-w-[88%] px-6 py-5 ${
                                     turn.role === "user"
-                                        ? "bg-primary text-primary-foreground"
+                                        ? "shadow-sm rounded-2xl rounded-tr-sm bg-primary text-primary-foreground"
                                         : turn.isError
-                                          ? "border border-attention bg-attention-soft"
-                                          : "bg-surface"
+                                          ? "ring-2 ring-attention/20 rounded-2xl rounded-tl-sm border border-attention bg-attention-soft"
+                                          : "rounded-2xl rounded-tl-sm border border-border bg-surface"
                                 }`}
                             >
                                 <T tone={turn.role === "user" ? "onPrimary" : "default"}>{turn.text}</T>
                                 {turn.rawTranscript && turn.rawTranscript !== turn.text ? (
-                                    <T size="caption" tone={turn.role === "user" ? "onPrimary" : "muted"}>
-                                        Âm thanh ban đầu: {turn.rawTranscript}
-                                    </T>
+                                    <div className="mt-3 rounded-xl bg-background/50 px-3 py-2 border border-border/60">
+                                        <T size="body" tone={turn.role === "user" ? "onPrimary" : "muted"}>
+                                            Âm thanh ban đầu: {turn.rawTranscript}
+                                        </T>
+                                    </div>
                                 ) : null}
-                                <T size="caption" tone={turn.role === "user" ? "onPrimary" : "muted"}>
-                                    {formatTime(turn.at)}
-                                </T>
+                                <div className="mt-[1em] inline-flex items-center gap-1">
+                                    <Clock className="h-[0.9em] w-[0.9em]" aria-hidden />
+                                    <span
+                                        className={`text-xs ${
+                                            turn.role === "user" ? "text-primary-foreground/80" : "text-muted-foreground"
+                                        }`}
+                                    >
+                                        {formatTime(turn.at)}
+                                    </span>
+                                </div>
                             </div>
 
                             {turn.cards?.map((card, i) => (
@@ -916,17 +957,41 @@ function TranscriptRepairPrompt({
     busy: boolean;
 }) {
     return (
-        <Card tone="warning">
+        <div className="rounded-3xl shadow-md p-6 sm:p-8 border border-warning/40 bg-warning-soft">
             <StatusPill Icon={CircleHelp} label="Kề muốn xác nhận" tone="warning" />
-            <T size="bodyLarge" weight="semibold">
-                Kề nghe là: “{candidate}”
+            <T size="body" tone="muted" className="mt-3">
+                Kề chưa thực hiện bất kỳ yêu cầu nào. Nếu đúng những gì bà nói, bấm Đúng rồi. Nếu chưa đúng, bấm Nói lại.
             </T>
-            <T tone="muted">Kề chưa thực hiện yêu cầu nào. Bà hãy xác nhận hoặc nói lại giúp Kề nhé.</T>
-            <div className="mt-1 grid gap-3 sm:grid-cols-2">
-                <Button label="Đúng rồi" Icon={Check} onClick={onConfirm} disabled={busy} />
-                <Button label="Nói lại" Icon={Mic} variant="secondary" onClick={onRetry} disabled={busy} />
+            <div className="mt-4 rounded-2xl bg-accent/40 p-4 sm:p-5 border border-accent/60">
+                <T size="bodyLarge" weight="bold">
+                    Kề nghe là: “{candidate}”
+                </T>
             </div>
-        </Card>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                    type="button"
+                    onClick={onConfirm}
+                    disabled={busy}
+                    aria-label="Đúng rồi"
+                    style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
+                    className="flex items-center justify-center gap-3 rounded-3xl border border-primary bg-primary px-7 py-4 sm:py-5 font-semibold text-primary-foreground transition-colors active:bg-primary-dark disabled:opacity-50"
+                >
+                    <Check className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                    Đúng rồi
+                </button>
+                <button
+                    type="button"
+                    onClick={onRetry}
+                    disabled={busy}
+                    aria-label="Nói lại"
+                    style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
+                    className="flex items-center justify-center gap-3 rounded-3xl border border-border-strong bg-surface px-7 py-4 sm:py-5 font-semibold text-foreground transition-colors active:bg-surface-alt disabled:opacity-50"
+                >
+                    <Mic className="h-[1.3em] w-[1.3em] shrink-0" strokeWidth={2.25} aria-hidden />
+                    Nói lại
+                </button>
+            </div>
+        </div>
     );
 }
 
@@ -983,15 +1048,20 @@ function ElderPairing({
                         <input
                             id="elder-pairing-code"
                             value={pairingCode}
-                            onChange={(event) => setPairingCode(event.target.value)}
+                            onChange={(event) => setPairingCode(event.target.value.toUpperCase())}
                             autoComplete="off"
                             minLength={12}
                             required
                             placeholder="Nhập mã kết nối"
-                            style={{ minHeight: TOUCH_TARGET, fontSize: "var(--e)" }}
-                            className="w-full rounded-2xl border border-input bg-background px-5 text-foreground"
+                            style={{ minHeight: TOUCH_TARGET, fontSize: "var(--e)", letterSpacing: "0.3em", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", textTransform: "uppercase" }}
+                            className="w-full rounded-2xl border border-input bg-background px-5 text-center text-foreground"
                         />
-                        {error ? <div role="alert"><T tone="danger">{error}</T></div> : null}
+                        {error ? (
+                            <div role="alert" className="rounded-2xl border border-attention bg-attention-soft p-4">
+                                <StatusPill Icon={TriangleAlert} label="Lỗi kết nối" tone="danger" />
+                                <T tone="danger" className="mt-2">{error}</T>
+                            </div>
+                        ) : null}
                         <button
                             type="submit"
                             disabled={busy || pairingCode.trim().length < 12}
@@ -1045,11 +1115,18 @@ function VoiceConsent({
                     Bà chọn riêng từng việc. Mặc định đều chưa cho phép và có thể đổi trong phần Cài đặt.
                 </T>
                 <div className="mt-5 flex flex-col gap-3">
-                    {choices.map(([key, title, detail]) => (
+                    {choices.map(([key, title, detail], idx) => (
                         <label
                             key={key}
-                            className="flex cursor-pointer items-start gap-4 rounded-2xl border border-border bg-surface p-4 text-left"
+                            className={`flex cursor-pointer items-start gap-4 rounded-2xl border p-4 text-left ${
+                                draft[key]
+                                    ? "bg-primary/10 border-primary/50 ring-1 ring-primary/30"
+                                    : "border-border bg-surface"
+                            }`}
                         >
+                            <span className="flex h-[2em] w-[2em] shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-base mt-0.5">
+                                {idx + 1}
+                            </span>
                             <input
                                 type="checkbox"
                                 checked={draft[key]}
@@ -1070,7 +1147,7 @@ function VoiceConsent({
                         Bà cần cho phép xử lý giọng nói nếu muốn dùng micro. Bà vẫn có thể nhập chữ thay cho nói.
                     </T>
                 ) : null}
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <div className="mt-6 grid gap-4 sm:grid-cols-2 py-2">
                     <Button label="Để sau" variant="secondary" disabled={saving} onClick={onClose} />
                     <Button
                         label={draft.voiceProcessing ? "Lưu và bắt đầu nói" : "Lưu lựa chọn"}
@@ -1155,60 +1232,105 @@ function ActionCard({
     const titleKey = CARD_TITLE_KEYS[card.type];
     const heading = titleKey ? t(titleKey) : /^[a-z][a-zA-Z]*$/.test(card.title) ? t("common.ok") : card.title;
 
+    let safetyFootnote = "[ Kề hỗ trợ ghi nhớ và liên lạc, không thay thế người thật ]";
+    if (card.type === "getUpcomingAppointments" || card.type === "bookAppointment" || titleKey === "appointment.title") {
+        safetyFootnote = "[ Không phải lịch đã được phòng khám xác nhận · Kề chỉ ghi nhận yêu cầu ]";
+    } else if (titleKey === "ride.title") {
+        safetyFootnote = "[ KHÔNG phải xe đã được gọi · Kề chỉ mở yêu cầu cho người thân ]";
+    } else if (titleKey === "medication.title") {
+        if (card.type === "requestRefill") {
+            safetyFootnote = "[ KHÔNG phải thuốc đã được mua · Kề chỉ ghi nhắc nhở nội bộ ]";
+        } else if (card.type === "logMedicationTaken") {
+            safetyFootnote = "[ Trạng thái do ông bà tự xác nhận · Kề không đo hoặc kiểm chứng việc uống thuốc ]";
+        }
+    } else if ((card.type === "getBillReminders" || card.type === "markBillPaid") && titleKey === "common.today") {
+        safetyFootnote = "[ KHÔNG phải hoá đơn đã được thanh toán · Kề chỉ đánh dấu trạng thái nội bộ ]";
+    }
+
     return (
         <Card tone={pending?.tone === "warning" ? "warning" : settled ? "success" : "neutral"}>
             <T weight="semibold">{heading}</T>
 
             {pending ? (
-                <>
-                    <StatusPill
-                        Icon={pending.Icon}
-                        label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
-                        tone={pending.tone}
-                    />
-                    {state === "pending_elder" ? (
-                        <>
+                state === "pending_elder" ? (
+                    <>
+                        <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                            <StatusPill
+                                Icon={pending.Icon}
+                                label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
+                                tone={pending.tone}
+                            />
                             <T size="bodyLarge" weight="semibold">
                                 Bà đồng ý tiếp tục việc này không ạ?
                             </T>
-                            <div className="mt-2 grid gap-3 sm:grid-cols-3">
-                                <Button label="Đồng ý" Icon={Check} busy={deciding} onClick={onConfirm} />
-                                <Button
-                                    label="Nói lại"
-                                    Icon={Mic}
-                                    variant="secondary"
-                                    disabled={deciding}
-                                    onClick={onRetry}
-                                />
-                                <Button
-                                    label="Hủy"
-                                    Icon={X}
-                                    variant="quiet"
-                                    disabled={deciding}
-                                    onClick={onCancel}
-                                />
-                            </div>
-                        </>
-                    ) : state === "pending_caregiver" ? (
+                        </div>
+                        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                            <Button label="Đồng ý" Icon={Check} busy={deciding} onClick={onConfirm} />
+                            <Button
+                                label="Nói lại"
+                                Icon={Mic}
+                                variant="secondary"
+                                disabled={deciding}
+                                onClick={onRetry}
+                            />
+                            <Button
+                                label="Hủy"
+                                Icon={X}
+                                variant="quiet"
+                                disabled={deciding}
+                                onClick={onCancel}
+                            />
+                        </div>
+                    </>
+                ) : state === "pending_caregiver" ? (
+                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                        <StatusPill
+                            Icon={pending.Icon}
+                            label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
+                            tone={pending.tone}
+                        />
                         <T size="caption" tone="muted">
                             Yêu cầu đã được gửi cho người thân. Việc này chưa được thực hiện.
                         </T>
-                    ) : state === "approved" || state === "executing" ? (
+                    </div>
+                ) : state === "approved" || state === "executing" ? (
+                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                        <StatusPill
+                            Icon={pending.Icon}
+                            label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
+                            tone={pending.tone}
+                        />
                         <T size="caption" tone="muted">
                             Việc này đang được xử lý và chưa hoàn tất.
                         </T>
-                    ) : state === "cancelled" ? (
+                    </div>
+                ) : state === "cancelled" ? (
+                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                        <StatusPill
+                            Icon={pending.Icon}
+                            label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
+                            tone={pending.tone}
+                        />
                         <T size="caption" tone="muted">
                             Yêu cầu đã được hủy.
                         </T>
-                    ) : (
+                    </div>
+                ) : (
+                    <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                        <StatusPill
+                            Icon={pending.Icon}
+                            label={pending.label ?? t(pending.labelKey ?? "action.not_done_yet")}
+                            tone={pending.tone}
+                        />
                         <T size="caption" tone="muted">
                             {t("action.not_done_yet")}
                         </T>
-                    )}
-                </>
+                    </div>
+                )
             ) : settled ? (
-                <StatusPill Icon={Check} label={t("action.state.completed")} tone="success" />
+                <div className="flex flex-col gap-2 rounded-2xl p-4 bg-accent/20 border border-accent/40 mt-3 mb-3">
+                    <StatusPill Icon={Check} label={t("action.state.completed")} tone="success" />
+                </div>
             ) : null}
 
             {resultText ? (
@@ -1244,11 +1366,11 @@ function ActionCard({
                                   void recordReferralHandoff(action.referral.referralId, "handoff_opened");
                               }
                           }}
-                          style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.2)" }}
-                          className={`mt-1.5 flex items-center justify-center gap-3 rounded-3xl border-2 px-7 py-3 font-semibold ${
+                          style={{ minHeight: TOUCH_TARGET, fontSize: "calc(var(--e) * 1.3)" }}
+                          className={`mt-1.5 flex items-center justify-center gap-3 rounded-3xl border-2 px-7 py-3 font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.98] ${
                               action.kind === "phone"
-                                  ? "border-primary bg-primary text-primary-foreground active:bg-primary-dark"
-                                  : "border-border-strong bg-surface text-foreground active:bg-surface-alt"
+                                  ? "border-primary bg-primary text-primary-foreground hover:bg-primary-dark active:bg-primary-dark"
+                                  : "border-border-strong bg-surface text-foreground hover:bg-surface-alt active:bg-surface-alt"
                           }`}
                       >
                           {action.kind === "phone" ? (
@@ -1262,6 +1384,9 @@ function ActionCard({
                       </a>
                   ))
                 : null}
+            <div className="text-[0.62rem] uppercase tracking-[0.14em] font-semibold text-muted-foreground mt-4 border-t border-border pt-3">
+                {safetyFootnote}
+            </div>
         </Card>
     );
 }

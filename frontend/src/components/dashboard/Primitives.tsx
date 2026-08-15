@@ -301,3 +301,82 @@ export function DemoBanner({ show }: { show: boolean }) {
         </span>
     );
 }
+
+export type StatusSize = "md" | "lg";
+
+export function StatusIndicator({
+    tone,
+    label,
+    description,
+    size = "md",
+}: {
+    tone: Tone;
+    label: string;
+    description?: string;
+    size?: StatusSize;
+}) {
+    return (
+        <div>
+            <div className="flex items-center gap-2">
+                <StatusDot tone={tone} className={size === "lg" ? "h-2.5 w-2.5" : "h-2 w-2"} />
+                <span
+                    className={cn(
+                        "font-semibold text-foreground/90",
+                        size === "lg" ? "text-base" : "text-sm",
+                        toneText(tone),
+                    )}
+                >
+                    {label}
+                </span>
+            </div>
+            {description ? (
+                <p
+                    className={cn(
+                        "mt-1 text-muted-foreground",
+                        size === "lg" ? "text-sm line-clamp-2" : "text-xs line-clamp-2",
+                    )}
+                >
+                    {description}
+                </p>
+            ) : null}
+        </div>
+    );
+}
+
+export function PageHeader({
+    eyebrow,
+    title,
+    subtitle,
+    demoMode,
+    profileName,
+    profileRegion,
+    actions,
+}: {
+    eyebrow?: string;
+    title: string;
+    subtitle?: string;
+    demoMode?: boolean;
+    profileName?: string | null;
+    profileRegion?: string | null;
+    actions?: ReactNode;
+}) {
+    return (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 py-4">
+            <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                    {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
+                    {demoMode ? <Chip tone="neutral" label="Dữ liệu minh họa cho bản demo" /> : null}
+                </div>
+                <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">{title}</h1>
+                {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+                {profileName ? (
+                    <p className="mt-1 truncate text-sm text-muted-foreground">
+                        {profileName}
+                        {profileRegion ? ` · ${profileRegion}` : ""}
+                    </p>
+                ) : null}
+            </div>
+            {actions}
+        </div>
+    );
+}
