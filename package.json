@@ -1,0 +1,40 @@
+{
+  "name": "ke",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kề — Vietnamese elder-care platform (elder app + caregiver dashboard, one web app)",
+  "scripts": {
+    "setup": "npm run setup:analytics && npm run setup:agent && npm run setup:web",
+    "setup:analytics": "uv sync --directory backend --extra vieneu",
+    "setup:analytics:light": "uv sync --directory backend",
+    "setup:agent": "npm --prefix backend/vercel-agent install",
+    "setup:web": "npm --prefix frontend install",
+
+    "dev": "concurrently -k -n analytics,agent,web -c blue,green,magenta \"npm:dev:analytics\" \"npm:dev:agent\" \"npm:dev:web\"",
+    "dev:analytics": "uv run --directory backend --extra vieneu uvicorn server:app --reload --host 0.0.0.0 --port 8000",
+    "dev:agent": "npm --prefix backend/vercel-agent run dev",
+    "dev:web": "npm --prefix frontend run dev",
+
+    "health": "node scripts/health.mjs",
+    "validate:evidence": "node scripts/validate-evidence.mjs",
+    "validate:evidence:strict": "node scripts/validate-evidence.mjs --strict",
+    "test:evidence": "node --test evidence/tests/*.test.mjs",
+    "experiment:falsealarm": "uv run --directory backend python experiments/false_alarm.py",
+    "demo": "node scripts/demo.mjs",
+    "demo:local": "node scripts/demo-local.mjs",
+    "demo:public-local": "node scripts/public-demo-local.mjs",
+    "seed": "npm --prefix backend/vercel-agent run seed",
+    "test": "npm run test:evidence && npm run test:demo-local && npm run test:analytics && npm run test:agent && npm run test:web",
+    "test:demo-local": "node --test scripts/demo-local.test.mjs",
+    "test:analytics": "uv run --directory backend --extra vieneu pytest -q",
+    "test:agent": "npm --prefix backend/vercel-agent test",
+    "test:web": "npm --prefix frontend test",
+    "typecheck": "npm --prefix backend/vercel-agent run typecheck && npm --prefix frontend run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
