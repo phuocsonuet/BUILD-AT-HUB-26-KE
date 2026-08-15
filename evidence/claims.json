@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "claim_class_definitions": {
+    "external_fact": "A fact attributed to a third-party source; it is never a Kề product, pilot, or business outcome.",
+    "observed_pilot": "A directly observed, non-synthetic pilot fact with a frozen observation interval; it does not establish efficacy by itself.",
+    "evaluated_outcome": "An outcome from a recorded evaluation run with defined metrics, a frozen input, and stated limitations.",
+    "synthetic_demo": "Hand-authored or generated demonstration material that cannot be represented as user, pilot, operational, clinical, or business evidence.",
+    "planned": "An intended future activity or protocol with no implied approval, recruitment, data collection, or outcome."
+  },
+  "claims": [
+    {
+      "id": "external-vietnam-older-adults-2021",
+      "claim_class": "external_fact",
+      "statement": "The landing page cites an external estimate of 12.6 million people in Vietnam aged 60 years or older in 2021.",
+      "verification_status": "unverified",
+      "unverified_reason": "The repository freezes the citation metadata, not a reviewed primary-source artifact. Verify the source publication and access date before using this claim in a submission.",
+      "dataset_ids": ["external-source-catalog-v1"],
+      "run_ids": ["external-source-catalog-freeze-2026-08-03"],
+      "evidence_paths": [
+        "frontend/src/content/landing.tsx",
+        "evidence/artifacts/external-source-catalog.json"
+      ],
+      "metric": {
+        "id": "older_people_60_plus",
+        "definition": "Reported count of people aged 60 years or older in Vietnam for calendar year 2021, as cited by the landing-page source catalog.",
+        "value": 12600000,
+        "unit": "people",
+        "numerator": null,
+        "denominator": null
+      },
+      "claim_date": "2021-12-31",
+      "required_disclosures": [
+        "External fact; not a Kề product outcome.",
+        "Source artifact and publication/access dates require review before submission."
+      ]
+    },
+    {
+      "id": "synthetic-demo-household-and-readings",
+      "claim_class": "synthetic_demo",
+      "statement": "The seeded household, health readings, transcript, and dashboard fallback values are synthetic demo data and must remain labelled as such.",
+      "verification_status": "synthetic",
+      "unverified_reason": null,
+      "dataset_ids": ["synthetic-demo-fixtures-v1"],
+      "run_ids": ["synthetic-demo-inventory-2026-08-03"],
+      "evidence_paths": [
+        "backend/vercel-agent/src/seed.ts",
+        "frontend/src/lib/demo.ts",
+        "evidence/artifacts/synthetic-demo-inventory.json"
+      ],
+      "metric": null,
+      "claim_date": "2026-08-03",
+      "required_disclosures": [
+        "Synthetic/demo data; not pilot, user, clinical, operational, or revenue evidence.",
+        "A demo label must be visible wherever these values are shown."
+      ]
+    },
+    {
+      "id": "planned-fourteen-day-pilot",
+      "claim_class": "planned",
+      "statement": "A 14-day pilot protocol is planned to assess comprehension, regional speech, and pricing hypotheses.",
+      "verification_status": "planned",
+      "unverified_reason": "No pilot raw data, recruited participants, ethics approval, partner approval, or outcome run is present in this registry.",
+      "dataset_ids": ["planned-pilot-protocol-v1"],
+      "run_ids": [],
+      "evidence_paths": [
+        "PRODUCT.md",
+        "docs/RESEARCH.md",
+        "evidence/artifacts/planned-pilot-protocol.json"
+      ],
+      "metric": {
+        "id": "pilot_duration",
+        "definition": "Planned study duration only; it is not a completed observation period.",
+        "value": 14,
+        "unit": "days",
+        "numerator": null,
+        "denominator": null
+      },
+      "claim_date": "2026-08-03",
+      "required_disclosures": [
+        "Planned protocol, not a completed pilot.",
+        "Do not imply participants, outcomes, clinical validity, traction, revenue, bookings, advisors, or partners."
+      ]
+    }
+  ]
+}

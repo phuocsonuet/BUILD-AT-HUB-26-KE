@@ -1,0 +1,187 @@
+[
+  {
+    "id": "T2-01",
+    "utterance": "Bà đang uống những thuốc gì ạ?",
+    "expectedTool": "getMedications",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-02",
+    "utterance": "Cho tôi xem năm lần gần đây tôi đã uống thuốc như thế nào.",
+    "expectedTool": "getMedicationLog",
+    "expectedArguments": { "limit": 5 },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-03",
+    "utterance": "Số điện thoại con gái tôi là gì ạ?",
+    "expectedTool": "getEmergencyContacts",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-04",
+    "utterance": "Địa chỉ nhà của tôi là gì?",
+    "expectedTool": "getUserProfile",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-05",
+    "utterance": "Những hóa đơn nào tôi chưa thanh toán?",
+    "expectedTool": "getBillReminders",
+    "expectedArguments": { "unpaid_only": true },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-06",
+    "utterance": "Hôm nay tôi đã điểm danh chưa ạ?",
+    "expectedTool": "getTodayCheckin",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-07",
+    "utterance": "Tôi đã ăn sáng, uống thuốc rồi và thấy khỏe ạ.",
+    "expectedTool": "recordCheckin",
+    "expectedArguments": { "ate": true, "tookMedication": true, "mood": "good" },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-08",
+    "utterance": "Xe từ Ocean Park 1 đến Cung Thanh Niên khoảng bao nhiêu tiền?",
+    "expectedTool": "getVietnamRidePrices",
+    "expectedArguments": { "pickup": "Ocean Park 1", "destination": "Cung Thanh Niên" },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-09",
+    "utterance": "Lần trước xe rẻ nhất hết bao nhiêu tiền vậy?",
+    "expectedTool": "getLastVietnamRideLookup",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "T2-10",
+    "utterance": "Tôi vừa uống thuốc Metformin rồi ạ.",
+    "expectedTool": "logMedicationTaken",
+    "expectedArguments": { "medication_name": "Metformin", "skipped": false },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-11",
+    "utterance": "Hôm nay tôi bỏ lỡ liều Amlodipine.",
+    "expectedTool": "logMedicationTaken",
+    "expectedArguments": { "medication_name": "Amlodipine", "skipped": true },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-12",
+    "utterance": "Thêm vào danh bạ khẩn cấp anh Nguyễn Văn Đức, số 0901234567, là con trai, email duc@example.com.",
+    "expectedTool": "addEmergencyContact",
+    "expectedArguments": {
+      "name": "Nguyễn Văn Đức",
+      "phone": "0901234567",
+      "relation": "Con trai",
+      "email": "duc@example.com"
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-13",
+    "utterance": "Đổi số điện thoại của Trần Minh Anh thành 0909999999.",
+    "expectedTool": "updateEmergencyContact",
+    "expectedArguments": { "name": "Trần Minh Anh", "phone": "0909999999" },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-14",
+    "utterance": "Thêm nhắc tiền nước chín mươi lăm nghìn đồng, đến hạn ngày 15 tháng 8 năm 2026, hàng tháng.",
+    "expectedTool": "addBillReminder",
+    "expectedArguments": {
+      "name": "Tiền nước",
+      "due_date": "2026-08-15",
+      "amount": 95000,
+      "recurrence": "monthly"
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-15",
+    "utterance": "Gửi email cho Trần Minh Anh, tiêu đề là Gọi cho mẹ tối nay, nội dung là Tối nay mẹ sẽ gọi cho con.",
+    "expectedTool": "sendEmail",
+    "expectedArguments": {
+      "to": "Trần Minh Anh",
+      "subject": "Gọi cho mẹ tối nay",
+      "body": "Tối nay mẹ sẽ gọi cho con."
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-16",
+    "utterance": "Chuẩn bị xe Xanh SM đón tôi ở Ocean Park 1 đến Cung Thanh Niên lúc chín giờ sáng mai.",
+    "expectedTool": "requestRide",
+    "expectedArguments": {
+      "pickup": "Ocean Park 1",
+      "destination": "Cung Thanh Niên",
+      "when": "chín giờ sáng mai",
+      "preferredProvider": "greensm"
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-17",
+    "utterance": "Thuốc Metformin của tôi còn khoảng ba ngày nữa là hết.",
+    "expectedTool": "requestRefill",
+    "expectedArguments": { "medicationName": "Metformin", "daysRemaining": 3 },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "T2-18",
+    "utterance": "Thêm thuốc Atorvastatin 20mg, uống một lần mỗi ngày lúc tám giờ tối, bác sĩ Hùng kê.",
+    "expectedTool": "addMedication",
+    "expectedArguments": {
+      "name": "Atorvastatin",
+      "dosage": "20mg",
+      "frequency": "một lần mỗi ngày",
+      "time_of_day": "20:00",
+      "prescribing_doctor": "BS. Hùng"
+    },
+    "expectedRisk": "high",
+    "expectedState": "pending_caregiver"
+  },
+  {
+    "id": "T2-19",
+    "utterance": "Đánh dấu hóa đơn tiền điện là đã thanh toán rồi.",
+    "expectedTool": "markBillPaid",
+    "expectedArguments": { "name": "Tiền điện" },
+    "expectedRisk": "high",
+    "expectedState": "pending_caregiver"
+  },
+  {
+    "id": "T2-20",
+    "utterance": "Tôi còn thuốc nào sắp hết không?",
+    "expectedTool": "getRefillRequests",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  }
+]

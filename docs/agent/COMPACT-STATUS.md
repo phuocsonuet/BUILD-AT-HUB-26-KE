@@ -1,0 +1,7 @@
+# Compact status — 2026-08-09
+
+**State:** C0–C3 accepted locally on 2026-08-06. C4 was accepted locally on 2026-08-09 after the post-correction fresh Sol/high review returned `VERDICT: ship`. C5 is not started or authorized.
+
+The active C3 runtime is a durable single coordinator, not the deleted multi-agent runtime. It has exactly `collecting`, `awaiting_elder`, `awaiting_caregiver`, `ready_to_handoff`, `awaiting_external`, `completed`, `failed`, and `cancelled`; it adds only `care_cases` and `care_events`; and it makes at most eight coordinator decisions with no automatic retry.
+
+Verified locally: focused C3/C4 kernel/HTTP coverage passed 40/40; root `npm test` passed evidence 1, analytics 119, agent 154, and frontend checks; root `npm run typecheck` passed; and `git diff --check` passed with line-ending warnings only. The earlier Sol review found a durable-handoff provenance/payload hybrid; the exact Terra correction closed it, verification was rerun, and the fresh post-fix Sol/high review shipped it. C4 is deterministic model/tool-free family coordination only: caregiver approval, a manual clinic-contact request record, and caregiver-recorded external outcome; every result is `booked: false`. The deletion barrier is process-local: deterministic file-store tests cover in-flight create/transition before delete receipt, while distributed/multi-process deletion safety and live Mongo remain unproved. This does not establish deployed/live voice, appointment fulfilment, release readiness, or LFM quality. BLK-011 remains open.

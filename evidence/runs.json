@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "runs": [
+    {
+      "id": "external-source-catalog-freeze-2026-08-03",
+      "dataset_ids": ["external-source-catalog-v1"],
+      "status": "recorded",
+      "synthetic_demo": false,
+      "method": {
+        "name": "SHA-256 catalog freeze",
+        "version": "1.0.0"
+      },
+      "run_timestamp": "2026-08-03T00:00:00+07:00",
+      "metrics": [],
+      "artifact": {
+        "path": "evidence/artifacts/external-source-catalog.json",
+        "sha256": "5c56f30db900de9c5ae135f0773a7a7cf752479b00d89c7cc1896bd0d20c8a91",
+        "content_type": "application/json"
+      },
+      "limitations": [
+        "The freeze verifies only the local citation catalog and its hash.",
+        "It does not verify an external publication, its date, or its quoted figures."
+      ]
+    },
+    {
+      "id": "synthetic-demo-inventory-2026-08-03",
+      "dataset_ids": ["synthetic-demo-fixtures-v1"],
+      "status": "recorded",
+      "synthetic_demo": true,
+      "method": {
+        "name": "SHA-256 synthetic fixture inventory",
+        "version": "1.0.0"
+      },
+      "run_timestamp": "2026-08-03T00:00:00+07:00",
+      "metrics": [],
+      "artifact": {
+        "path": "evidence/artifacts/synthetic-demo-inventory.json",
+        "sha256": "a5dbd72a788dd780fe1ca89a39efe98d304dc8859bbc562d8f0f9a64e56a645b",
+        "content_type": "application/json"
+      },
+      "limitations": [
+        "This records a demo-fixture inventory only.",
+        "It is not an evaluation with human participants or real-world outcomes."
+      ]
+    }
+  ]
+}

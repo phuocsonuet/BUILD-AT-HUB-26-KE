@@ -1,0 +1,577 @@
+{
+  "schemaVersion": "1.0",
+  "task": "TASK-002",
+  "result": "completed_with_failures_and_blocked_live_checks",
+  "repository": {
+    "branch": "main",
+    "head": "8a3e3d9f7fac42bb3e354f76b6169ada0480a4a6",
+    "dirtyAtTaskStart": true,
+    "statusAtTaskStart": [
+      "## main...origin/main",
+      "?? docs/agent/",
+      "?? docs/medical/"
+    ]
+  },
+  "runtimes": {
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "uv": "0.11.32",
+    "python": "3.12.10",
+    "nodeEngineConstraint": ">=20",
+    "pythonConstraint": ">=3.11,<3.14"
+  },
+  "manifests": [
+    {
+      "path": "package.json",
+      "lockPath": "package-lock.json",
+      "lockFormatVersion": 3,
+      "package": "ke",
+      "version": "0.1.0",
+      "resolvedDirectDependencies": {
+        "concurrently": "9.2.4"
+      }
+    },
+    {
+      "path": "frontend/package.json",
+      "lockPath": "frontend/package-lock.json",
+      "lockFormatVersion": 3,
+      "package": "frontend",
+      "version": "0.1.0",
+      "resolvedDirectDependencies": {
+        "@tailwindcss/postcss": "4.1.18",
+        "@types/node": "20.19.33",
+        "@types/react": "19.2.14",
+        "@types/react-dom": "19.2.3",
+        "class-variance-authority": "0.7.1",
+        "clsx": "2.1.1",
+        "eslint": "9.39.2",
+        "eslint-config-next": "16.1.6",
+        "lucide-react": "0.564.0",
+        "next": "16.1.6",
+        "radix-ui": "1.4.3",
+        "react": "19.2.3",
+        "react-dom": "19.2.3",
+        "shadcn": "3.8.4",
+        "tailwind-merge": "3.4.0",
+        "tailwindcss": "4.1.18",
+        "tw-animate-css": "1.4.0",
+        "typescript": "5.9.3"
+      }
+    },
+    {
+      "path": "backend/vercel-agent/package.json",
+      "lockPath": "backend/vercel-agent/package-lock.json",
+      "lockFormatVersion": 3,
+      "package": "elder-care-agent",
+      "version": "1.0.0",
+      "resolvedDirectDependencies": {
+        "@ai-sdk/openai": "1.3.24",
+        "@types/cors": "2.8.19",
+        "@types/express": "5.0.6",
+        "@types/multer": "2.0.0",
+        "@types/node": "22.19.11",
+        "@types/nodemailer": "6.4.22",
+        "@vercel/node": "3.2.29",
+        "ai": "4.3.19",
+        "cors": "2.8.6",
+        "dotenv": "16.6.1",
+        "express": "4.22.1",
+        "imapflow": "1.2.9",
+        "mailparser": "3.9.3",
+        "mongodb": "6.21.0",
+        "multer": "2.0.2",
+        "nodemailer": "6.10.1",
+        "tsx": "4.21.0",
+        "typescript": "5.9.3",
+        "zod": "3.25.76"
+      },
+      "installedAnomalies": [
+        "@ai-sdk/anthropic 1.2.12 is installed as an extraneous package and is not declared in this manifest"
+      ]
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "lockPath": "backend/uv.lock",
+      "lockFormatVersion": 1,
+      "package": "xyz-analytics",
+      "version": "0.1.0",
+      "resolvedDirectDependencies": {
+        "boto3": "1.42.49",
+        "email-validator": "2.3.0",
+        "fastapi": "0.129.0",
+        "huggingface-hub": "0.36.2",
+        "numpy": "2.5.1",
+        "piper-tts": "1.6.0",
+        "pytest": "9.1.1",
+        "python-dotenv": "1.2.1",
+        "python-multipart": "0.0.32",
+        "requests": "2.32.5",
+        "sherpa-onnx": "1.13.4",
+        "sherpa-onnx-core": "1.13.4",
+        "soundfile": "0.14.0",
+        "tzdata": "2026.3",
+        "uvicorn": "0.40.0",
+        "vieneu": "3.2.3"
+      }
+    }
+  ],
+  "serviceTopology": [
+    {
+      "id": "analytics",
+      "framework": "FastAPI",
+      "entrypoint": "backend/server.py",
+      "port": 8000,
+      "developmentCommand": "npm run dev:analytics",
+      "expandedDevelopmentCommand": "uv run --directory backend --extra vieneu uvicorn server:app --reload --host 0.0.0.0 --port 8000",
+      "healthPath": "/health"
+    },
+    {
+      "id": "agent",
+      "framework": "Express",
+      "entrypoint": "backend/vercel-agent/src/index.ts",
+      "port": 3001,
+      "developmentCommand": "npm run dev:agent",
+      "expandedDevelopmentCommand": "npm --prefix backend/vercel-agent run dev",
+      "productionCommand": "npm --prefix backend/vercel-agent run start",
+      "healthPath": "/api/health"
+    },
+    {
+      "id": "web",
+      "framework": "Next.js",
+      "entrypoint": "frontend/src/app/layout.tsx",
+      "port": 3002,
+      "developmentCommand": "npm run dev:web",
+      "expandedDevelopmentCommand": "npm --prefix frontend run dev",
+      "productionCommand": "npm --prefix frontend run start",
+      "healthPath": "/"
+    }
+  ],
+  "orchestration": {
+    "developmentCommand": "npm run dev",
+    "expandedCommand": "concurrently -k -n analytics,agent,web -c blue,green,magenta \"npm:dev:analytics\" \"npm:dev:agent\" \"npm:dev:web\""
+  },
+  "webRoutes": [
+    {
+      "path": "/",
+      "rendering": "static",
+      "source": "frontend/src/app/page.tsx"
+    },
+    {
+      "path": "/caregiver",
+      "rendering": "dynamic",
+      "source": "frontend/src/app/caregiver/page.tsx"
+    },
+    {
+      "path": "/caregiver/settings",
+      "rendering": "dynamic",
+      "source": "frontend/src/app/caregiver/settings/page.tsx"
+    },
+    {
+      "path": "/caregiver/transcript",
+      "rendering": "dynamic",
+      "source": "frontend/src/app/caregiver/transcript/page.tsx"
+    },
+    {
+      "path": "/elder",
+      "rendering": "static",
+      "source": "frontend/src/app/elder/page.tsx"
+    },
+    {
+      "path": "/login",
+      "rendering": "static",
+      "source": "frontend/src/app/login/page.tsx"
+    }
+  ],
+  "webRewrites": [
+    {
+      "source": "/proxy/agent/:path*",
+      "destinationDefault": "http://localhost:3001/:path*",
+      "originVariable": "AGENT_ORIGIN"
+    },
+    {
+      "source": "/proxy/analytics/:path*",
+      "destinationDefault": "http://localhost:8000/:path*",
+      "originVariable": "ANALYTICS_ORIGIN"
+    }
+  ],
+  "apiRoutes": {
+    "analytics": [
+      "GET /",
+      "GET /health",
+      "POST /analyze-transcript",
+      "POST /analyze-transcript-ai",
+      "GET /sessions",
+      "GET /sessions/latest",
+      "GET /trend",
+      "GET /baseline",
+      "POST /privacy/delete",
+      "GET /consent",
+      "POST /consent",
+      "POST /consent/withdraw-all",
+      "GET /privacy/summary",
+      "POST /analysis/{session_id}/review-ack",
+      "GET /auth/status",
+      "POST /auth/login",
+      "POST /auth/pair-elder",
+      "POST /auth/logout",
+      "GET /auth/me",
+      "POST /companionship/get-upload-presign",
+      "POST /companionship/get-download-presign",
+      "GET /companionship/family-photos",
+      "GET /whoop/status",
+      "GET /whoop/auth-url",
+      "GET /whoop/callback",
+      "GET /whoop/sleep/weekly",
+      "GET /whoop/cycle/weekly",
+      "GET /whoop/recovery/weekly",
+      "GET /voice/health",
+      "POST /voice/stt",
+      "POST /voice/tts",
+      "GET /wearables/readings",
+      "GET /wearables/sources",
+      "POST /wearables/manual"
+    ],
+    "agent": [
+      "POST /api/tools/run",
+      "GET /api/health",
+      "GET /api/checkin/today",
+      "GET /api/checkin/history",
+      "GET /api/action-log",
+      "GET /api/referrals/summary",
+      "POST /api/referrals/:referralId/events",
+      "GET /api/pending-actions",
+      "POST /api/pending-actions/:actionId/:decision",
+      "GET /api/actions/:actionId/status",
+      "POST /api/elder-actions/:actionId/:decision",
+      "GET /api/config/profile",
+      "PUT /api/config/profile",
+      "GET /api/config/medications",
+      "POST /api/config/medications",
+      "PUT /api/config/medications/:id",
+      "DELETE /api/config/medications/:id",
+      "GET /api/config/emergency-contacts",
+      "POST /api/config/emergency-contacts",
+      "PUT /api/config/emergency-contacts/:id",
+      "DELETE /api/config/emergency-contacts/:id",
+      "GET /api/config/bill-reminders",
+      "POST /api/config/bill-reminders",
+      "PUT /api/config/bill-reminders/:id",
+      "DELETE /api/config/bill-reminders/:id",
+      "POST /api/voice-chat",
+      "POST /api/tts",
+      "POST /api/chat",
+      "POST /api/generate"
+    ]
+  },
+  "mobileExpo": {
+    "status": "not_found",
+    "directory": false,
+    "configuration": false,
+    "dependency": false,
+    "script": false,
+    "evidence": [
+      "No Expo or React Native reference was found in the root, frontend, analytics, or agent manifests and locks.",
+      "No app.json, app.config.*, eas.json, Expo-named path, or mobile-named path was found in the repository file inventory."
+    ]
+  },
+  "configuration": {
+    "source": ".env.example",
+    "secretValuesRead": false,
+    "llm": {
+      "provider": "CKEY OpenAI-compatible endpoint",
+      "variableNames": [
+        "OPENAI_API_KEY",
+        "LLM_BASE_URL",
+        "MODEL_ID"
+      ],
+      "publicDefaults": {
+        "LLM_BASE_URL": "https://ckey.vn/v1",
+        "MODEL_ID": "deepseek-v4-flash"
+      },
+      "secretVariablesWithoutRecordedValues": [
+        "OPENAI_API_KEY"
+      ]
+    },
+    "voice": {
+      "variableNames": [
+        "VOICE_REGION",
+        "STT_PROVIDER",
+        "STT_MODEL_REPO",
+        "STT_DECODING",
+        "TTS_PROVIDER",
+        "VIENEU_VOICE",
+        "VIENEU_STYLE",
+        "PIPER_VOICE"
+      ],
+      "publicDefaults": {
+        "VOICE_REGION": "bac",
+        "STT_PROVIDER": "gipformer",
+        "STT_MODEL_REPO": "g-group-ai-lab/gipformer-65M-rnnt",
+        "STT_DECODING": "greedy_search",
+        "TTS_PROVIDER": "vieneu",
+        "VIENEU_STYLE": "tu_nhien",
+        "PIPER_VOICE": "vi_VN-vais1000-medium"
+      },
+      "automaticDefaults": {
+        "VIENEU_VOICE": "blank selects the female voice matching VOICE_REGION"
+      }
+    },
+    "serviceUrls": {
+      "ALLOWED_ORIGINS": "http://localhost:3002",
+      "BACKEND_BASE_URL": "http://localhost:8000",
+      "FRONTEND_DASHBOARD_URL": "http://localhost:3002/dashboard",
+      "AGENT_ORIGIN": "http://localhost:3001",
+      "ANALYTICS_ORIGIN": "http://localhost:8000",
+      "NEXT_PUBLIC_AGENT_URL": "",
+      "NEXT_PUBLIC_ANALYTICS_URL": ""
+    },
+    "defaultNameMismatches": [
+      ".env.example defines AGENT_ORIGIN and ANALYTICS_ORIGIN for Next.js, while scripts/demo.mjs reads AGENT_URL and ANALYTICS_URL.",
+      ".env.example defines GMAIL_PASSWORD, while backend/vercel-agent/src/tools/email.ts reads GMAIL_APP_PASSWORD.",
+      ".env.example defaults FRONTEND_DASHBOARD_URL to /dashboard, but no /dashboard web route exists."
+    ]
+  },
+  "testDiscovery": [
+    {
+      "component": "evidence",
+      "framework": "Node.js built-in test runner",
+      "fileCount": 1,
+      "files": [
+        "evidence/tests/evidence-registry.test.mjs"
+      ]
+    },
+    {
+      "component": "analytics",
+      "framework": "pytest",
+      "fileCount": 5,
+      "files": [
+        "backend/tests/test_auth.py",
+        "backend/tests/test_clinical_surface.py",
+        "backend/tests/test_track5_experiments.py",
+        "backend/tests/test_vi_analysis.py",
+        "backend/tests/test_voice.py"
+      ]
+    },
+    {
+      "component": "agent",
+      "framework": "Node.js built-in test runner with tsx",
+      "fileCount": 16,
+      "files": [
+        "backend/vercel-agent/tests/action-status-http.test.ts",
+        "backend/vercel-agent/tests/appointments.test.ts",
+        "backend/vercel-agent/tests/auth.test.ts",
+        "backend/vercel-agent/tests/cors.test.ts",
+        "backend/vercel-agent/tests/handoffs.test.ts",
+        "backend/vercel-agent/tests/injection.test.ts",
+        "backend/vercel-agent/tests/partners.test.ts",
+        "backend/vercel-agent/tests/referrals-http.test.ts",
+        "backend/vercel-agent/tests/remote-tools-auth.test.ts",
+        "backend/vercel-agent/tests/safety.test.ts",
+        "backend/vercel-agent/tests/seed-scope.test.ts",
+        "backend/vercel-agent/tests/tool-household-scope.test.ts",
+        "backend/vercel-agent/tests/track2Benchmark.test.ts",
+        "backend/vercel-agent/tests/track3RedTeam.test.ts",
+        "backend/vercel-agent/tests/track4Architecture.test.ts",
+        "backend/vercel-agent/tests/voiceText.test.ts"
+      ]
+    },
+    {
+      "component": "web",
+      "framework": "sequential Node.js scripts",
+      "fileCount": 5,
+      "files": [
+        "frontend/tests/caregiver-handoff.test.mjs",
+        "frontend/tests/content-safety.test.mjs",
+        "frontend/tests/contrast.test.mjs",
+        "frontend/tests/referral-handoff.test.mjs",
+        "frontend/tests/usability.test.mjs"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "command": "git branch --show-current",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.5,
+      "summary": "main"
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.4,
+      "summary": "8a3e3d9f7fac42bb3e354f76b6169ada0480a4a6"
+    },
+    {
+      "command": "git status --short --branch",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.5,
+      "summary": "main tracks origin/main; docs/agent/ and docs/medical/ were untracked at task start"
+    },
+    {
+      "command": "node --version",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.5,
+      "summary": "v24.18.0"
+    },
+    {
+      "command": "npm --version",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 1.3,
+      "summary": "11.16.0"
+    },
+    {
+      "command": "uv --version",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 3.6,
+      "summary": "uv 0.11.32"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 50.8,
+      "reportedCounts": {
+        "evidence": {
+          "passed": 1,
+          "failed": 0
+        },
+        "analytics": {
+          "passed": 99,
+          "failed": 0
+        },
+        "agent": {
+          "passed": 72,
+          "failed": 0
+        },
+        "web": {
+          "passedFiles": 5,
+          "failedFiles": 0,
+          "assertionCountReported": false
+        }
+      },
+      "summary": "All four component test commands passed."
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 8.4,
+      "summary": "Agent and frontend tsc --noEmit checks passed."
+    },
+    {
+      "command": "npm --prefix frontend run build",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 16.1,
+      "summary": "Next.js 16.1.6 production build compiled and generated 7 pages successfully."
+    },
+    {
+      "command": "npm run validate:evidence:strict",
+      "exitCode": 1,
+      "state": "fail",
+      "durationSeconds": 1.0,
+      "summary": "Strict validation rejected two non-accepted claim statuses and unresolved placeholders in four competition documents.",
+      "failures": [
+        "claims[0] is unverified",
+        "claims[2] is planned",
+        "docs/competition/2026/01-tom-tat-y-tuong.md contains an unresolved submission placeholder",
+        "docs/competition/2026/04-shot-list-va-checklist.md contains an unresolved submission placeholder",
+        "docs/competition/2026/05-bang-chung-va-tieu-chi.md contains an unresolved submission placeholder",
+        "docs/competition/2026/06-checklist-tuan-thu.md contains an unresolved submission placeholder"
+      ]
+    },
+    {
+      "command": "npm run health",
+      "exitCode": 1,
+      "state": "blocked",
+      "durationSeconds": 1.2,
+      "summary": "All three localhost services were unreachable; services were not started by this evidence-only task."
+    },
+    {
+      "command": "npm run demo",
+      "exitCode": 1,
+      "state": "blocked",
+      "durationSeconds": 1.4,
+      "summary": "Demo preflight stopped with ECONNREFUSED for localhost:8000 because analytics was not running."
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.4,
+      "summary": "No tracked diff whitespace errors were reported; the two task outputs are untracked and therefore outside this command's tracked-diff coverage."
+    },
+    {
+      "command": "git diff --name-only",
+      "exitCode": 0,
+      "state": "pass",
+      "durationSeconds": 0.7,
+      "summary": "No tracked paths were printed; the two task outputs are untracked and are listed explicitly in the worker report."
+    }
+  ],
+  "contradictionCategories": [
+    {
+      "category": "service topology",
+      "status": "verified",
+      "evidence": "Three services are configured: FastAPI analytics, Express agent, and Next.js web."
+    },
+    {
+      "category": "start commands and ports",
+      "status": "verified",
+      "evidence": "Root scripts start analytics on 8000, agent on 3001, and web on 3002."
+    },
+    {
+      "category": "web routes",
+      "status": "verified",
+      "evidence": "Six application routes were confirmed by source files and the successful Next.js build; /dashboard was not found."
+    },
+    {
+      "category": "API routes",
+      "status": "verified",
+      "evidence": "Source decorators register 34 analytics routes and Express registers 29 agent routes."
+    },
+    {
+      "category": "Expo or mobile application",
+      "status": "not_found",
+      "evidence": "No Expo/mobile directory, configuration, dependency, or script was found."
+    },
+    {
+      "category": "LLM and provider configuration",
+      "status": "verified",
+      "evidence": "The public template configures a CKEY OpenAI-compatible base URL, deepseek-v4-flash model, local gipformer STT, and VieNeu TTS; secret values were not read."
+    },
+    {
+      "category": "test inventory and executed tests",
+      "status": "verified",
+      "evidence": "Twenty-seven test files were discovered; root test execution passed the reported evidence, analytics, agent, and frontend component suites."
+    },
+    {
+      "category": "typecheck and frontend build",
+      "status": "verified",
+      "evidence": "Both typechecks and the Next.js production build passed."
+    },
+    {
+      "category": "strict evidence readiness",
+      "status": "blocked",
+      "evidence": "The strict gate exits 1 because of two non-accepted claim statuses and placeholders in four submission documents."
+    },
+    {
+      "category": "live health and demo readiness",
+      "status": "blocked",
+      "evidence": "No localhost services were running; health reported 3/3 unreachable and demo failed during analytics preflight."
+    }
+  ],
+  "privacy": {
+    "repositoryRelativePathsOnly": true,
+    "secretValuesIncluded": false,
+    "localEnvironmentFilesRead": false,
+    "transcriptContentIncluded": false,
+    "personalDataIncluded": false
+  }
+}

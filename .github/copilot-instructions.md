@@ -1,0 +1,21 @@
+# Copilot instructions for Kề
+
+- This repo is a web-only elder-care platform with three runtime services: `frontend/` (Next.js web app, port 3002), `backend/vercel-agent/` (Express agent, port 3001), and `backend/` (FastAPI analytics/voice, port 8000). `shared/` is a shared Python/TS module, not a fourth service.
+- Keep service boundaries explicit: web UI calls the agent/analytics APIs; do not create cross-service imports or add direct backend logic into the frontend. Use the existing HTTP/API boundaries and env-based origins (`AGENT_ORIGIN`, `ANALYTICS_ORIGIN`).
+- Read `README.md` and `docs/ARCHITECTURE.md` before changing architecture or safety behavior. The repo documents a bounded C3/C4 care-case kernel with deterministic transitions; do not add auto-booking, provider confirmation, or model/tool execution into case coordination.
+- Preserve the product’s “no false clinical claims” stance. The repo explicitly warns that Kề is not a diagnostic or treatment tool; code changes should not imply medical validation, appointment fulfillment, or payment processing.
+- Environment setup is service-scoped. Use `.env.example` as the public reference, and place only the needed values in `backend/.env`, `backend/vercel-agent/.env`, or `frontend/.env.local`. Keep secrets out of source control and out of browser-facing config.
+- Local workflow: `npm install`, then `npm run setup` to install Python and Node dependencies (`uv sync --directory backend --extra vieneu`, `npm --prefix ... install`). `npm run dev` starts all three services; `npm run dev:analytics`, `npm run dev:agent`, and `npm run dev:web` target one service.
+- Validation commands to use before claiming a fix: `npm run test`, `npm run typecheck`, `npm --prefix frontend run build`, `npm run health`, and `npm run demo`. `npm run health` and `npm run demo` require the dev stack to already be running.
+- Python analytics is managed with `uv` and `pytest`; e.g. `npm run test:analytics` runs `uv run --directory backend --extra vieneu pytest -q`.
+- Agent checks use the Express project: `npm --prefix backend/vercel-agent run typecheck` and `npm --prefix backend/vercel-agent test`.
+- Frontend checks use Next/React tooling: `npm --prefix frontend run typecheck` and `npm --prefix frontend test`.
+- Evidence gates are a special project concern. `npm run validate:evidence` is the normal registry contract check; `npm run validate:evidence:strict` is a release gate. Treat `docs/agent/RELEASE-STATUS.md` and `evidence/README.md` as the source of truth for real release readiness.
+- Safety/consent is enforced in the backend, not trusted from the client. In `backend/server.py`, transcripts are only stored when consent allows, and trend analysis is skipped or downgraded when the elder has not consented. Follow the same pattern instead of trusting request flags.
+- Household and identity boundaries are strict. Use the auth helpers in `backend/auth.py` and the household scoping in `backend/server.py` (`_scoped_elder_id`) instead of creating arbitrary elder-ID APIs.
+- The root project is intentionally a monorepo-like orchestrator: root scripts call sub-project commands instead of duplicating logic. Prefer extending existing root scripts and subproject package scripts rather than inventing a parallel workflow.
+- Example patterns to preserve: `backend/server.py` uses `FastAPI` + `Depends(require_session)` and explicit `CORSMiddleware` allowlists; `backend/vercel-agent` uses Express + TypeScript + `zod` validation; `frontend` uses Next 16 with React 19 and the app-router setup.
+- When adding new routes or APIs, keep naming and auth semantics aligned with the current docs and the existing patterns in `backend/server.py`, `backend/vercel-agent/src/`, and `frontend/src/app/`.
+- When changing config, prefer minimal, explicit environment names that match the current public template and app runtime rather than legacy or guessed variable names.
+- For voice/analytics work, remember that `backend/pyproject.toml` includes `sherpa-onnx`, `piper-tts`, and the optional `vieneu` extra; do not assume local GPU or cloud model access exists in the default dev setup.
+- If a task involves a user-facing safety workflow, check the related docs before making assumptions: `docs/SAFETY.md`, `docs/PRIVACY.md`, and `docs/IMPLEMENTATION-STATUS.md` are the canonical companion references.

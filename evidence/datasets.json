@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "id": "external-source-catalog-v1",
+      "title": "Selected landing-page external source catalog",
+      "provenance": {
+        "source": {
+          "name": "Selected citation metadata transcribed from frontend/src/content/landing.tsx",
+          "url": null,
+          "source_date": "2026-08-03",
+          "publication_date": null,
+          "date_note": "The catalog is frozen locally on this date. The underlying source publication dates have not been independently verified or archived locally."
+        },
+        "observation": {
+          "start_date": null,
+          "end_date": null,
+          "recorded_at": null,
+          "date_note": "This is citation metadata, not an observation dataset."
+        },
+        "scope": {
+          "geography": "Vietnam, as described by each cited source.",
+          "age_band": "60 years or older for the population-count citation; source-specific for other catalog entries.",
+          "population_scope": "External publications cited by the Kề landing page; no Kề users or pilot participants."
+        },
+        "synthetic_demo": false,
+        "method": {
+          "name": "Manual citation catalog freeze",
+          "version": "1.0.0"
+        },
+        "artifact": {
+          "path": "evidence/artifacts/external-source-catalog.json",
+          "sha256": "5c56f30db900de9c5ae135f0773a7a7cf752479b00d89c7cc1896bd0d20c8a91",
+          "content_type": "application/json"
+        }
+      },
+      "metrics": [
+        {
+          "id": "older_people_60_plus",
+          "definition": "Reported people aged 60 years or older in Vietnam in 2021, cited as 12.6 million in the landing-page catalog.",
+          "unit": "people",
+          "numerator": null,
+          "denominator": null,
+          "applicability_note": "A reported population count, not a proportion."
+        }
+      ]
+    },
+    {
+      "id": "synthetic-demo-fixtures-v1",
+      "title": "Synthetic demo fixtures inventory",
+      "provenance": {
+        "source": {
+          "name": "Kề repository demo fixture inventory",
+          "url": null,
+          "source_date": "2026-08-03",
+          "publication_date": null,
+          "date_note": "The inventory records the repository state; it is not an externally published dataset."
+        },
+        "observation": {
+          "start_date": null,
+          "end_date": null,
+          "recorded_at": "2026-08-03",
+          "date_note": "No human observations were collected. The fixture inventory was recorded on this date."
+        },
+        "scope": {
+          "geography": "Vietnamese-language demo context only; not geographically representative.",
+          "age_band": "Fictional elder profile; no participant age band.",
+          "population_scope": "Hand-authored fixture values and fictional household records used to demonstrate the application."
+        },
+        "synthetic_demo": true,
+        "method": {
+          "name": "Static demo-fixture inventory",
+          "version": "1.0.0"
+        },
+        "artifact": {
+          "path": "evidence/artifacts/synthetic-demo-inventory.json",
+          "sha256": "a5dbd72a788dd780fe1ca89a39efe98d304dc8859bbc562d8f0f9a64e56a645b",
+          "content_type": "application/json"
+        }
+      },
+      "metrics": [
+        {
+          "id": "synthetic_demo_values",
+          "definition": "Countless hand-authored values used to render a coherent demo; no aggregate, accuracy, clinical, user, or business metric is implied.",
+          "unit": "not_applicable",
+          "numerator": null,
+          "denominator": null,
+          "applicability_note": "The inventory intentionally does not calculate a performance metric."
+        }
+      ]
+    },
+    {
+      "id": "planned-pilot-protocol-v1",
+      "title": "Planned pilot protocol placeholder",
+      "provenance": {
+        "source": {
+          "name": "Kề product and research planning documents",
+          "url": null,
+          "source_date": "2026-08-03",
+          "publication_date": null,
+          "date_note": "This entry records a plan found in local documentation, not a protocol approval."
+        },
+        "observation": {
+          "start_date": null,
+          "end_date": null,
+          "recorded_at": null,
+          "date_note": "No pilot data have been imported or observed."
+        },
+        "scope": {
+          "geography": "To be determined by a future approved pilot protocol.",
+          "age_band": "To be determined by a future approved pilot protocol.",
+          "population_scope": "No participants enrolled; planning statement only."
+        },
+        "synthetic_demo": false,
+        "method": {
+          "name": "Planned pilot protocol",
+          "version": "0.0.0-planned"
+        },
+        "artifact": {
+          "path": "evidence/artifacts/planned-pilot-protocol.json",
+          "sha256": "dfb49c07bad927bc1c01f490e4191772400a944c6a1cdfda8c43328a57434482",
+          "content_type": "application/json"
+        }
+      },
+      "metrics": [
+        {
+          "id": "pilot_duration",
+          "definition": "The planned number of calendar days for a future pilot, not a measured exposure or outcome.",
+          "unit": "days",
+          "numerator": null,
+          "denominator": null,
+          "applicability_note": "Planning parameter only."
+        }
+      ]
+    }
+  ]
+}

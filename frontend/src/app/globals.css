@@ -1,0 +1,605 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens for the whole product — the elder app and the caregiver
+ * dashboard both read from here, and tests/contrast.test.mjs verifies every
+ * pair against WCAG AA in both themes. One product, one palette, one test.
+ *
+ * The palette this replaced came from a hackathon landing page: white on the
+ * old #5B9A8B primary measured 3.26:1 and the gray-400 body text measured
+ * 2.43:1. That is fine for a marketing page nobody reads twice and wrong for a
+ * screen an adult child opens at 11pm to find out whether their mother is
+ * alright.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --font-sans: var(--font-be-vietnam);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    /* Status. Always paired with an icon and a word in the UI, never colour
+       alone: red/green is the most common form of colour blindness, and this
+       app reports on someone's health. */
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-attention: var(--attention);
+    --color-attention-soft: var(--attention-soft);
+    --color-urgent: var(--urgent);
+    --color-urgent-soft: var(--urgent-soft);
+
+    --color-surface: var(--surface);
+    --color-surface-alt: var(--surface-alt);
+
+    /* Elder app. A calm background wash behind the home screen, a pressed
+       state for the big buttons, and a foreground for the emergency button —
+       which is filled with --urgent rather than tinted with --urgent-soft. */
+    --color-wash: var(--wash);
+    --color-primary-dark: var(--primary-dark);
+    --color-urgent-foreground: var(--urgent-foreground);
+
+    /* A saturated block used to set one section against the rest of the page.
+       It carries its own foreground because it stays dark in both themes. */
+    --color-field: var(--field);
+    --color-field-foreground: var(--field-foreground);
+    --color-field-muted: var(--field-muted);
+
+    /*
+     * The leading floor, set where it actually takes effect.
+     *
+     * Tailwind ships a line-height welded to every font-size utility, and above
+     * text-2xl those pairings are built for Latin: text-3xl is 30/36 (1.2),
+     * text-4xl is 36/40 (1.11), and text-5xl through 7xl are all 1.0. A utility
+     * beats @layer base in the cascade regardless of selector, so the
+     * `h1 { line-height: 1.25 }` this file carried in its base block never once
+     * applied — every display heading on the landing page shipped between 1.0
+     * and 1.2, the hero worst at exactly 1.0.
+     *
+     * Vietnamese stacks two marks on one vowel (ế, ộ, ữ), and below roughly 1.25
+     * the marks on one line meet the descenders of the line above. DESIGN.md
+     * states that as a rule that outranks taste. Overriding the pairing here
+     * fixes it for every caller at once, in the three surfaces alike, instead of
+     * needing a `leading-` utility remembered at each call site — which is the
+     * form of fix that works until the next heading is added.
+     *
+     * An unlayered `h1, h2, h3` rule was tried first and does not survive: the
+     * build's optimizer folds it back into the base block it was written to
+     * escape. Only sizes at or above 30px are touched; body sizes keep their own
+     * pairing, and `body` already sets 1.6.
+     */
+    --text-3xl--line-height: 1.25;
+    --text-4xl--line-height: 1.25;
+    --text-5xl--line-height: 1.25;
+    --text-6xl--line-height: 1.25;
+    --text-7xl--line-height: 1.25;
+
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+}
+
+:root {
+    --radius: 0.75rem;
+
+    --background: #ffffff;
+    --foreground: #12211d;
+    --surface: #f4f7f6;
+    --surface-alt: #e9efed;
+
+    --card: #ffffff;
+    --card-foreground: #12211d;
+    --popover: #ffffff;
+    --popover-foreground: #12211d;
+
+    --primary: #1f6f5c;
+    --primary-foreground: #ffffff;
+    --secondary: #e9efed;
+    --secondary-foreground: #12211d;
+
+    --muted: #f4f7f6;
+    /* 7.8:1, not the 5.3:1 this was. AA is the floor for a chip or a timestamp;
+       the paragraphs that explain what Kề does are set in this colour and run
+       for lines at a time, and 5.3:1 grey-green is where a page stops being
+       read and starts being skimmed. */
+    --muted-foreground: #455651;
+    --accent: #e6f2ee;
+    --accent-foreground: #12211d;
+
+    --destructive: #b3261e;
+    --destructive-foreground: #ffffff;
+
+    --border: #c4d0cc;
+    --border-strong: #7c8c87;
+    --input: #7c8c87;
+    --ring: #1f6f5c;
+
+    --ok: #1f6f3f;
+    --ok-soft: #e8f5ec;
+    --attention: #8a5300;
+    --attention-soft: #fff4e5;
+    --urgent: #b3261e;
+    --urgent-soft: #fceeec;
+
+    /* Deeper than it looks like it needs to be. The band carries the hero
+       paragraph and all five safety items in --field-muted, and against the old
+       #1a5c4c that mint measured 5.0:1 — the longest continuous read on the
+       site, at the weakest contrast on it. Darkening the ground rather than
+       bleaching the mint keeps the band a colour instead of a grey. */
+    --field: #114338;
+    --field-foreground: #ffffff;
+    --field-muted: #b9d8ce;
+
+    --wash: #eef5f3;
+    --primary-dark: #155444;
+    --urgent-foreground: #ffffff;
+}
+
+/* System preference by default; .light on <html> opts back out. */
+@media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+        --background: #0d1614;
+        --foreground: #e9f1ee;
+        --surface: #14211e;
+        --surface-alt: #1c2c28;
+
+        /* See the .dark block: a step above --surface, never equal to it. */
+        --card: #1b2b27;
+        --card-foreground: #e9f1ee;
+        --popover: #14211e;
+        --popover-foreground: #e9f1ee;
+
+        --primary: #5fc2a4;
+        --primary-foreground: #06120f;
+        --secondary: #1c2c28;
+        --secondary-foreground: #e9f1ee;
+
+        --muted: #14211e;
+        --muted-foreground: #9aada7;
+        --accent: #16302a;
+        --accent-foreground: #e9f1ee;
+
+        --destructive: #f2b8b5;
+        --destructive-foreground: #06120f;
+
+        --border: #2d3f3a;
+        --border-strong: #6d827c;
+        --input: #6d827c;
+        --ring: #5fc2a4;
+
+        --ok: #7cd9a0;
+        --ok-soft: #0f2a1a;
+        --attention: #f5c77e;
+        --attention-soft: #2a1d08;
+        --urgent: #f2b8b5;
+        --urgent-soft: #2c1512;
+
+        --field: #14332c;
+        --field-foreground: #e9f1ee;
+        --field-muted: #a3c5ba;
+
+        --wash: #101c19;
+        --primary-dark: #4ca88c;
+        --urgent-foreground: #06120f;
+    }
+}
+
+/* Explicit .dark for a manual toggle. Same values as the media query above. */
+.dark {
+    --background: #0d1614;
+    --foreground: #e9f1ee;
+    --surface: #14211e;
+    --surface-alt: #1c2c28;
+
+    /* A step above --surface, not equal to it: the dashboard lays cards on a
+       --surface page, and when the two matched in dark mode every card on the
+       overview was invisible apart from its 1px border. */
+    --card: #1b2b27;
+    --card-foreground: #e9f1ee;
+    --popover: #14211e;
+    --popover-foreground: #e9f1ee;
+
+    --primary: #5fc2a4;
+    --primary-foreground: #06120f;
+    --secondary: #1c2c28;
+    --secondary-foreground: #e9f1ee;
+
+    --muted: #14211e;
+    --muted-foreground: #9aada7;
+    --accent: #16302a;
+    --accent-foreground: #e9f1ee;
+
+    --destructive: #f2b8b5;
+    --destructive-foreground: #06120f;
+
+    --border: #2d3f3a;
+    --border-strong: #6d827c;
+    --input: #6d827c;
+    --ring: #5fc2a4;
+
+    --ok: #7cd9a0;
+    --ok-soft: #0f2a1a;
+    --attention: #f5c77e;
+    --attention-soft: #2a1d08;
+    --urgent: #f2b8b5;
+    --urgent-soft: #2c1512;
+
+    --field: #14332c;
+    --field-foreground: #e9f1ee;
+    --field-muted: #a3c5ba;
+
+    --wash: #101c19;
+    --primary-dark: #4ca88c;
+    --urgent-foreground: #06120f;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    /* In-page anchors used to teleport, which reads as "the button did nothing"
+       on a page this tall and this uniform. The reduced-motion block below
+       already resets this to `auto` — it was written for a value that had never
+       been set. */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        /* Vietnamese stacks two diacritics on one vowel (ế, ộ, ữ). The default
+           tight leading clips them, so body copy starts looser than usual. */
+        line-height: 1.6;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* A visible focus ring is the only way a keyboard user knows where they
+       are. 3:1 against both surfaces, offset so it clears the control. */
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    /*
+     * Tracking is size-specific: letters read too far apart as they grow, so
+     * headings tighten and body copy stays at 0. It moves letters sideways, so
+     * it never endangers a diacritic.
+     *
+     * Leading does not get the same freedom. 1.25 is a floor rather than a
+     * preference — Vietnamese stacks two marks on one vowel (ế, ộ, ữ) and
+     * anything tighter collides with the line above. The elder app's type scale
+     * uses the same floor.
+     */
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    /* Leading is set on the font-size utilities in @theme, not here — see the
+       note there for why a rule in this block could never have applied. */
+    h1 {
+        letter-spacing: -0.025em;
+    }
+
+    h2 {
+        letter-spacing: -0.02em;
+    }
+
+    h3 {
+        letter-spacing: -0.01em;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+}
+
+/* Skip link: present in the DOM, visible only once focused. */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: var(--radius);
+    font-weight: 600;
+}
+
+/*
+ * Floating chrome: a translucent layer that content scrolls under, rather than
+ * an opaque bar that eats a strip of the viewport. The previous header was 90%
+ * opaque, which paid for a backdrop-filter and rendered it invisible.
+ *
+ * 88%, not 72%: the landing page scrolls app screenshots under this bar, and at
+ * 72% the header labels and the screenshot underneath collided into an
+ * unreadable jumble. Saturation is 140% rather than 180% for the same reason —
+ * over already-colourful content, 180% pushed it further from the text on top.
+ */
+.chrome {
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/*
+ * Where content meets floating chrome, fade it out instead of drawing a 1px
+ * divider. Needs a positioned parent, which the sticky headers already are.
+ */
+.scroll-edge::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 1.25rem;
+    background: linear-gradient(to bottom, var(--background), transparent);
+    pointer-events: none;
+}
+
+/*
+ * One press treatment for the landing page and the caregiver dashboard. Colour
+ * eases; the press itself is instant, because feedback that fades in is
+ * feedback that arrives late.
+ *
+ * The elder app is deliberately not in scope here — its buttons stay
+ * colour-only. A 64px target for someone with reduced fine motor control does
+ * not need to move under the finger.
+ */
+.pressable {
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.pressable:active {
+    transform: scale(0.97);
+}
+
+/*
+ * An overlay that covers the elder app: the utilities drawer and the scrim
+ * behind it.
+ *
+ * Enter and exit are one declaration, so a panel always leaves by the path it
+ * arrived on rather than sliding in and then vanishing. `display` is in the
+ * transition with `allow-discrete`, which is what keeps the element on screen
+ * for the length of its own exit — the thing a conditional render in React
+ * cannot do alone, and the reason the panel is mounted always and switched with
+ * `data-open` instead.
+ *
+ * A browser without `allow-discrete` skips the exit and the panel disappears at
+ * once, which is exactly what it did before this existed.
+ */
+.overlay {
+    transition:
+        opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        display 300ms allow-discrete;
+}
+
+.overlay[data-open="false"] {
+    display: none;
+    opacity: 0;
+}
+
+/* The drawer's path is the right edge, in and out. */
+.overlay-right[data-open="false"] {
+    transform: translateX(100%);
+}
+
+@starting-style {
+    .overlay[data-open="true"] {
+        opacity: 0;
+    }
+
+    .overlay-right[data-open="true"] {
+        transform: translateX(100%);
+    }
+}
+
+/*
+ * The landing page's one authored moment: the first viewport settles on arrival,
+ * once, and nothing else on the page moves. A per-section entrance would rebuild
+ * the uniform beat the page was rewritten to break — in time instead of space.
+ *
+ * The resting state is the plain CSS default and the keyframe only says where
+ * the element comes from, so a browser that never runs the animation shows a
+ * finished hero rather than an empty one. The delayed steps need `backwards` for
+ * the same reason: without it they flash into place and then jump back.
+ *
+ * Ease is a long exponential out — the movement is nearly over by the time the
+ * eye reaches it, which is what makes it read as settling rather than sliding.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    .rise {
+        animation: rise 750ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .rise-2 {
+        animation-delay: 90ms;
+    }
+
+    .rise-3 {
+        animation-delay: 170ms;
+    }
+
+    .rise-4 {
+        animation-delay: 240ms;
+    }
+
+    /* The photograph comes to rest a beat after the words do. Scale only, and
+       only inside an `overflow: hidden` band, so nothing reflows. */
+    .hero-photo {
+        animation: hero-photo 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* A row arriving in the caregiver's live feed. Rows appear between two
+       frames of a three-second poll, and without this that reads as a flicker
+       rather than as news arriving. See the reduce block for the other half. */
+    .arriving {
+        animation: arriving 300ms ease-out backwards;
+    }
+}
+
+/*
+ * There is deliberately no scroll-reveal class here.
+ *
+ * One was built — `animation-timeline: view()` on the page's one hoisted figure,
+ * declarative, no observer, no main-thread work — and it was removed rather than
+ * shipped. `CSS.supports('animation-timeline', 'view()')` answers true and the
+ * computed styles all resolve, but the ViewTimeline reports a null `currentTime`
+ * and the effect never applies: the element renders at rest, everywhere it could
+ * be checked. An entrance that cannot be shown to run is decoration in the
+ * stylesheet and nothing on the page.
+ *
+ * If motion below the fold is wanted later, it needs an IntersectionObserver and
+ * a class toggle — which is a client component on a server-rendered page, and
+ * should be decided on purpose rather than acquired as a side effect.
+ */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(1.25rem);
+    }
+}
+
+@keyframes hero-photo {
+    from {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes arriving {
+    from {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+    }
+}
+
+/* The same arrival with the travel removed — see the reduce block below. */
+@keyframes arriving-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* The press scale is untransitioned by design, so the blanket rule above
+       does not reach it. */
+    .pressable:active {
+        transform: none;
+    }
+
+    /*
+     * The blanket rule above is a stop, and the preference asks for a gentler
+     * equivalent rather than for nothing. Two things need saying under it, and
+     * both are exempted by class specificity beating `*` — the !important on
+     * the rule above does not decide this.
+     *
+     * A row is still new. The fade is what says so; only the travel is the kind
+     * of motion the preference is about, so only the travel goes.
+     */
+    .arriving {
+        animation: arriving-fade 200ms ease-out backwards !important;
+    }
+
+    /*
+     * A spinner is still working. Frozen on its first frame it is a busy
+     * indicator that no longer indicates — it rotates in place and moves
+     * nothing across the screen, which is not what the preference is about.
+     */
+    .animate-spin {
+        animation-duration: 1s !important;
+        animation-iteration-count: infinite !important;
+    }
+
+    /*
+     * A panel still arrives and still leaves, and the cross-fade is what says
+     * so. Only the travel across the screen goes. The duration has to be
+     * restated because the blanket rule would otherwise cut `display` short
+     * with it and take the exit away as well.
+     */
+    .overlay {
+        transition-duration: 200ms !important;
+    }
+
+    .overlay-right,
+    .overlay-right[data-open="false"] {
+        transform: none !important;
+    }
+}
+
+/* Frostier, not clearer: raise the surface to solid and drop the blur. */
+@media (prefers-reduced-transparency: reduce) {
+    .chrome {
+        background: var(--background);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .scroll-edge::after {
+        display: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .chrome {
+        background: var(--background);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border-color: var(--border-strong);
+    }
+
+    /* The fade is what separates chrome from content at normal contrast. With
+       it gone, the headers need a drawn edge instead — only they carry
+       .scroll-edge, and the tab bar already has a top border. */
+    .scroll-edge {
+        border-bottom: 1px solid var(--border-strong);
+    }
+
+    .scroll-edge::after {
+        display: none;
+    }
+}

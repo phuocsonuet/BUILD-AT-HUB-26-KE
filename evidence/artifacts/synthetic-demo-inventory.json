@@ -1,0 +1,20 @@
+{
+  "artifact_version": "1.0",
+  "recorded_at": "2026-08-03T00:00:00+07:00",
+  "classification": "synthetic_demo",
+  "purpose": "Inventory of application files that seed or render hand-authored demonstration data. It does not describe a pilot, user study, clinical evaluation, booking, revenue event, or real household.",
+  "files": [
+    {
+      "path": "backend/vercel-agent/src/seed.ts",
+      "role": "Fictional household and explicitly demo-only seed records."
+    },
+    {
+      "path": "frontend/src/lib/demo.ts",
+      "role": "Stand-in readings, transcript, analysis, and trends used only in demo mode."
+    },
+    {
+      "path": "shared/product.ts",
+      "role": "Default demo-mode product configuration."
+    }
+  ]
+}

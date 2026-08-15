@@ -1,0 +1,473 @@
+{
+  "product": {
+    "name": "Kề",
+    "tagline": "Your everyday companion"
+  },
+
+  "elder": {
+    "greeting_morning": "Good morning",
+    "greeting_afternoon": "Good afternoon",
+    "greeting_evening": "Good evening",
+    "greeting_named": "Hello {{name}}",
+    "here_to_help": "I'm here to help you, {{name}}",
+
+    "home": {
+      "talk": "Talk to {{product}}",
+      "today": "Today",
+      "medication": "Medication",
+      "call_family": "Call family",
+      "help": "Help"
+    },
+
+    "navigation": {
+      "title": "Useful information",
+      "hint": "Choose an item to see its details.",
+      "open": "View information"
+    },
+
+    "voice": {
+      "tap_to_talk": "Tap here to talk",
+      "preparing": "Opening the microphone",
+      "listening": "Listening to you",
+      "listening_short": "Listening",
+      "thinking": "One moment",
+      "speaking": "Answering",
+      "repeat": "Say it again",
+      "repeat_hint": "Tap to hear that again",
+      "stop": "Stop",
+      "speech_speed": "Speaking speed",
+      "speech_speed_slow": "Slow",
+      "speech_speed_normal": "Normal",
+      "speech_speed_fast": "Fast",
+      "font_size": "Text size",
+      "read_aloud": "Read aloud",
+      "read_aloud_on": "Read aloud is on",
+      "read_aloud_off": "Read aloud is off",
+      "hint": "Just speak normally. I can hear you."
+    },
+
+    "confirm": {
+      "title": "Please confirm for me",
+      "yes": "Yes, that's right",
+      "no": "No, that's not right",
+      "cancel": "Never mind",
+      "try_again": "Say it again"
+    },
+
+    "checkin": {
+      "question_morning": "Hello {{name}}. Have you had breakfast and taken your medicine this morning?",
+      "question_ate": "Have you eaten yet?",
+      "question_medication": "Would you like to self-confirm that you used your medicine?",
+      "question_mood": "How are you feeling today?",
+      "ate_yes": "Yes, I ate",
+      "ate_no": "Not yet",
+      "medication_yes": "I confirm I used my medicine",
+      "medication_no": "No self-confirmation yet",
+      "thanks": "Thank you. I've written it down.",
+      "done_today": "You already answered today."
+    },
+
+    "help": {
+      "title": "Help",
+      "urgent": "I need help now",
+      "urgent_confirm": "Would you like me to call your family right now?",
+      "calling_family": "Calling {{name_family}}",
+      "call_emergency": "Call emergency services {{emergencyNumber}}",
+      "emergency_hint": "If you feel very unwell, call {{emergencyNumber}} right away.",
+      "emergency_disclaimer": "{{product}} is not an emergency service. In an emergency, call {{emergencyNumber}} or contact your family directly."
+    },
+
+    "consent": {
+      "title": "May I ask your permission",
+      "intro": "To help you, {{product}} needs you to agree to a few things.",
+      "record_voice": "Listen to what you say, so I can help with what you need.",
+      "no_audio_stored": "{{product}} does not retain the audio recording after processing.",
+      "store_transcript": "Keep conversation text with your consent so your family can coordinate care.",
+      "share_with_family": "Let {{name_family}} see how your health is doing.",
+      "can_change": "You can change your mind at any time.",
+      "agree": "I agree",
+      "decline": "Not right now",
+      "ask_family": "I'd like to ask my family first"
+    },
+
+    "error": {
+      "no_internet": "There's no internet just now. Please try again in a moment.",
+      "microphone": "Microphone unavailable",
+      "microphone_help": "Microphone access is off. Turn it on, then try again.",
+      "did_not_hear": "I didn't quite catch that. Could you say it again?",
+      "too_noisy": "It's a little noisy here. Could you speak a bit closer?",
+      "try_again": "Something went wrong. Please try again.",
+      "cannot_do": "I can't do that yet. Shall I message {{name_family}}?",
+      "need_family": "This needs {{name_family}} to agree. Shall I message them?"
+    }
+  },
+
+  "care": {
+    "title": "What Kề is arranging",
+    "none": "Nothing yet.",
+    "goal": "She said",
+    "plan": "Kề split the work",
+    "trail": "What happened",
+    "not_booked": "Not booked. Kề passed the request on; the clinic has not confirmed.",
+    "demo": "Sample data",
+    "status": {
+      "collecting": "Recording request",
+      "awaiting_elder": "Waiting for older adult",
+      "awaiting_caregiver": "Waiting for family",
+      "ready_to_handoff": "Ready to hand off",
+      "awaiting_external": "Waiting for response",
+      "completed": "Completed",
+      "failed": "Cannot continue",
+      "cancelled": "Cancelled"
+    },
+    "agent": {
+      "care_coordinator": "Coordinator",
+      "appointment_navigator": "Appointment details",
+      "family_liaison": "Family approval",
+      "follow_up": "Follow-up"
+    },
+    "event": {
+      "plan_created": "Split the work into steps",
+      "task_started": "Started a step",
+      "observation": "Recorded the result",
+      "artifact": "Prepared the request",
+      "clarification_requested": "Asked her",
+      "clarification_answered": "She answered",
+      "approval_requested": "Asked the family",
+      "approval_resolved": "Family decided",
+      "handoff_sent": "Request sent",
+      "external_acknowledged": "The other end received it",
+      "retry_scheduled": "Will retry",
+      "budget_exhausted": "Stopped at its limit",
+      "case_closed": "Closed"
+    }
+  },
+  "action": {
+    "state": {
+      "info_retrieved": "Information retrieved",
+      "pending_elder": "Waiting for {{name}} to confirm",
+      "pending_caregiver": "Waiting for family to confirm",
+      "approved": "Family agreed",
+      "executing": "In progress",
+      "declined": "Declined",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "failed": "Could not be done"
+    },
+    "not_done_yet": "I have not done this. I only prepared it and I'm waiting for you to agree.",
+    "prepared_hint": "Please check this over. If it's right, tap Yes."
+  },
+
+  "medication": {
+    "title": "Medication",
+    "reminder": "It's time for your medicine. Please take {{medication}}.",
+    "reminder_time": "{{time}}, {{medication}}",
+    "taken": "Taken",
+    "not_taken": "Not taken",
+    "missed": "Not taken, past due",
+    "schedule": "Medication schedule",
+    "after_breakfast": "After breakfast",
+    "after_dinner": "After dinner",
+    "refill_low": "Your {{medication}} is running low.",
+    "refill_prepared": "I've noted that you need more {{medication}}. Shall I message {{name_family}}?",
+    "never_prescribe": "Only a doctor can change a medicine or its dose."
+  },
+
+  "appointment": {
+    "title": "Appointments",
+    "none_today": "You have no appointment today.",
+    "next": "Next appointment: {{date}} at {{time}}, {{place}}",
+    "reminder": "Tomorrow you have an appointment at {{time}} at {{place}}.",
+    "prepared": "I've noted it. Changing or cancelling an appointment needs {{name_family}} to confirm."
+  },
+
+  "ride": {
+    "title": "Book a ride",
+    "ask_destination": "Where would you like to go?",
+    "ask_time": "What time would you like to leave?",
+    "confirm": "A ride to {{destination}} at {{time}}. Is that right?",
+    "options_title": "Here are the ride options",
+    "estimated_price": "About {{price}}",
+    "prepared": "I've got it ready. Tap Yes and I'll open the ride app for you.",
+    "not_booked": "I have not booked a ride. I only checked the prices for you.",
+    "open_app": "Open {{provider}}",
+    "call_taxi": "Call a taxi on {{phone}}",
+    "no_price": "I couldn't get prices. Shall we call a taxi instead?"
+  },
+
+  "family": {
+    "title": "Family",
+    "call": "Call {{name_family}}",
+    "message": "Message {{name_family}}",
+    "message_prepared": "I've written: \"{{message}}\". Shall I send it to {{name_family}}?",
+    "message_sent": "Sent to {{name_family}}.",
+    "photos": "Family photos",
+    "voice_message": "Voice message",
+    "new_from_family": "{{name_family}} just sent you something"
+  },
+
+  "memory": {
+    "title": "Memories",
+    "prompt_photo": "Where was this photo taken?",
+    "prompt_tet": "What was Tết like at your home when you were young?",
+    "prompt_hometown": "Where is your hometown? Tell me about it.",
+    "prompt_food": "Which dish do you love most?",
+    "prompt_family": "Would you tell me about your family?",
+    "prompt_music": "What songs did you like to listen to back then?",
+    "prompt_wedding": "What was your wedding day like?",
+    "prompt_work": "What work did you do in those days?",
+    "prompt_festival": "Were there any good festivals in your village?",
+    "saved": "I've saved that story. Thank you.",
+    "theme": {
+      "tet": "Tết",
+      "hometown": "Hometown",
+      "family_history": "Family",
+      "food": "Food",
+      "school_work": "School and work",
+      "wedding": "Weddings",
+      "children": "Children and grandchildren",
+      "music": "Music",
+      "festival": "Festivals",
+      "village": "Village life"
+    }
+  },
+
+  "caregiver": {
+    "title": "Dashboard",
+    "overview": "Overview",
+    "is_ok_today": "Does the family have enough information today?",
+    "status_ok": "Response received",
+    "status_attention": "Action waiting",
+    "status_urgent": "Not enough data",
+    "checkin_done": "Checked in today",
+    "checkin_missed": "No check-in today",
+    "medication_confirmed": "Medication use self-confirmed",
+    "medication_unconfirmed": "No self-confirmation",
+    "anything_unusual": "Anything unusual?",
+    "nothing_unusual": "Nothing unusual",
+    "needs_action": "Needs action",
+    "no_action_needed": "No action needed",
+    "change_7d": "Change over 7 days",
+    "change_30d": "Change over 30 days",
+    "call_now": "Call now",
+    "acknowledge": "Acknowledge",
+    "acknowledged_by": "{{name}} acknowledged at {{time}}",
+    "view_transcript": "View conversation",
+    "upload_photo": "Upload a photo",
+    "send_message": "Send a message",
+    "last_updated": "Updated at {{time}}",
+    "live_feed": "What they just did",
+    "show_more": "Show {{count}} more",
+    "waiting_on_you": "Waiting on you",
+    "approve": "Approve",
+    "decline": "Decline"
+  },
+
+  "health": {
+    "title": "Health",
+    "sleep": "Sleep",
+    "sleep_efficiency": "Sleep quality",
+    "recovery": "Recovery",
+    "heart_rate": "Heart rate",
+    "resting_heart_rate": "Resting heart rate",
+    "hrv": "Heart rate variability",
+    "spo2": "Blood oxygen",
+    "activity": "Activity",
+    "steps": "Steps",
+    "strain": "Strain",
+    "mood": "Mood",
+    "symptoms": "Self-reported symptoms",
+    "source": {
+      "device": "Real device data",
+      "manual": "User-entered data",
+      "demo": "Demo data",
+      "missing": "Missing data",
+      "label": "Source: {{source}}"
+    }
+  },
+
+  "communication": {
+    "title": "Change in interaction habits",
+    "subtitle": "This is a signal for the family to check in, not a health conclusion.",
+    "risk": {
+      "NORMAL": "Normal",
+      "OBSERVE": "Worth observing",
+      "FOLLOW_UP": "Family follow-up recommended",
+      "URGENT": "Needs help now"
+    },
+    "label": {
+      "pattern_change": "Communication pattern change",
+      "baseline_change": "Change from {{name}}'s personal baseline",
+      "family_follow_up": "Family follow-up recommended",
+      "experimental": "Experimental indicator, not a medical conclusion",
+      "insufficient_quality": "Insufficient audio quality",
+      "professional_assessment": "Family check-in recommended"
+    },
+    "field": {
+      "confidence": "Confidence",
+      "quality": "Audio and transcript quality",
+      "observations": "Supporting observations",
+      "baseline": "Compared with {{name}}'s usual pattern",
+      "limitations": "Limitations of this result",
+      "next_action": "Recommended next action",
+      "human_review": "Human review",
+      "reviewed": "Reviewed",
+      "not_reviewed": "Not yet reviewed"
+    },
+    "not_a_diagnosis": "This is not a diagnosis. Only a doctor can reach a medical conclusion.",
+    "baseline_building": "Still learning {{name}}'s usual way of speaking. {{days}} more days needed."
+  },
+
+  "alert": {
+    "title": "Alerts",
+    "missed_medication": "{{name}} has not self-confirmed using {{medication}}",
+    "missed_checkin": "No check-in from {{name}} today",
+    "fall_or_symptom": "{{name}} reported something needing immediate help",
+    "communication_change": "{{name}}'s way of speaking has changed noticeably",
+    "urgent_call_now": "Call {{name}} now",
+    "created_at": "At {{time}}",
+    "recommend_human": "Someone should be with {{name}} right away."
+  },
+
+  "onboarding": {
+    "welcome": "Welcome to {{product}}",
+    "what_it_does": "{{product}} helps you remember your medicine and appointments, and stay in touch with family.",
+    "step_language": "Choose a language",
+    "step_name": "What should I call you?",
+    "step_family": "Who are your family members?",
+    "step_voice": "Try saying something so I can check I hear you",
+    "step_consent": "A few permissions",
+    "step_done": "All done. From now on, just talk to me.",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Later"
+  },
+
+  "privacy": {
+    "title": "Your data",
+    "audio_not_stored": "Audio recordings are not retained after processing",
+    "transcript_stored": "Conversation records are kept for {{days}} days",
+    "delete_my_data": "Delete my data",
+    "delete_confirm": "Are you sure you want to delete all your data? This cannot be undone.",
+    "deleted": "All your data has been deleted.",
+    "download_my_data": "Download my data",
+    "consent_given": "Agreed at {{time}}",
+    "consent_withdrawn": "Withdrawn at {{time}}"
+  },
+
+  "demo": {
+    "banner": "Demo mode. Nothing real happens.",
+    "label": "Demo data",
+    "no_real_booking": "Demo mode: no real ride is booked.",
+    "no_real_purchase": "Demo mode: no real medication is purchased.",
+    "no_real_payment": "Demo mode: no real payment is made."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "What Kề uses when it talks with your parent or grandparent.",
+    "tab": {
+      "profile": "Profile",
+      "medications": "Medication",
+      "contacts": "Family",
+      "bills": "Bills"
+    },
+    "profile": {
+      "title": "Their profile",
+      "subtitle": "Kề uses this to talk with them correctly.",
+      "name": "Full name",
+      "email": "Email",
+      "date_of_birth": "Date of birth",
+      "allergies": "Allergies",
+      "allergies_hint": "e.g. Penicillin, shellfish",
+      "primary_doctor": "Primary doctor",
+      "pharmacy_name": "Pharmacy name",
+      "pharmacy_phone": "Pharmacy phone",
+      "address": "Address",
+      "notes": "Notes",
+      "notes_hint": "e.g. prefers morning appointments",
+      "save": "Save profile",
+      "saved": "Profile saved."
+    },
+    "med": {
+      "title": "Medication schedule",
+      "subtitle": "Medicines and times Kề uses for reminders.",
+      "add": "Add medication",
+      "name": "Name",
+      "name_hint": "e.g. Metformin",
+      "dosage": "Dosage",
+      "dosage_hint": "e.g. 500mg",
+      "frequency": "Frequency",
+      "frequency_hint": "e.g. twice daily",
+      "time_of_day": "Time of day",
+      "time_of_day_hint": "e.g. 8:00, 20:00",
+      "prescribing_doctor": "Prescribing doctor",
+      "notes": "Notes",
+      "notes_hint": "e.g. take with food",
+      "none": "No medication yet."
+    },
+    "contact": {
+      "title": "Family",
+      "subtitle": "People Kề can call or message when needed.",
+      "add": "Add contact",
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "relation": "Relation",
+      "relation_hint": "e.g. daughter",
+      "is_primary": "First person to contact",
+      "primary": "First contact",
+      "none": "No contacts yet."
+    },
+    "bill": {
+      "title": "Bill reminders",
+      "subtitle": "Bills Kề can remind them about.",
+      "add": "Add bill",
+      "name": "Bill name",
+      "name_hint": "e.g. Electricity",
+      "due_date": "Due date",
+      "amount": "Amount",
+      "recurrence": "Repeats",
+      "recurrence_hint": "e.g. monthly",
+      "paid": "Paid",
+      "due": "Due {{date}}",
+      "none": "No bill reminders yet.",
+      "amount_hint": "e.g. 320.000đ",
+      "due_day": "Day of the month it is due",
+      "due_day_hint": "e.g. 10",
+      "due_monthly": "Day {{day}} each month",
+      "notes": "Notes",
+      "notes_hint": "e.g. EVN Hà Nội"
+    },
+    "error": {
+      "load": "Could not load settings.",
+      "save": "Could not save.",
+      "delete": "Could not delete."
+    }
+  },
+
+  "common": {
+    "yes": "Yes",
+    "no": "No",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "save": "Save",
+    "loading": "Loading",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "settings": "Settings",
+    "language": "Language",
+    "unknown": "Unknown",
+    "no_data": "No data",
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "confirm_delete": "Delete?"
+  }
+}

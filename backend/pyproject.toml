@@ -1,0 +1,43 @@
+[project]
+name = "xyz-analytics"
+version = "0.1.0"
+# Upper bound is gipformer's: sherpa-onnx wheels stop at 3.13.
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "boto3>=1.35.0",
+    "fastapi>=0.129.0",
+    "python-dotenv>=1.2.1",
+    "requests>=2.32.5",
+    "uvicorn>=0.40.0",
+    "python-multipart>=0.0.9",
+    # Required: Windows and slim Linux images have no system tz database, so
+    # ZoneInfo("Asia/Ho_Chi_Minh") raises without this.
+    "tzdata>=2024.1",
+    # Voice: gipformer STT (scripts-only repo — this is the whole dependency set)
+    "sherpa-onnx>=1.10.0",
+    "sherpa-onnx-core>=1.10.0",
+    "huggingface-hub>=0.20.0",
+    "soundfile>=0.12.0",
+    "numpy>=1.24.0",
+    # Voice: piper TTS (lightweight fallback; VieNeu is the extra)
+    "piper-tts>=1.2.0",
+    "email-validator>=2.0",
+]
+
+[project.optional-dependencies]
+# VieNeu-TTS: Apache 2.0, ONNX Runtime, CPU-only (PyTorch is never imported).
+# ~1GB of weights on first use, so it is an extra rather than a default — but it
+# is the recommended provider. `uv sync --extra vieneu`.
+#
+# This replaced a gwen-tts extra, which needed CUDA 12.4 and >=4GB VRAM.
+vieneu = [
+    "vieneu>=3.2.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0"]
+
+[tool.pytest.ini_options]
+# "." for backend modules (voice, analysis), ".." for the shared/ package.
+pythonpath = [".", ".."]
+testpaths = ["tests"]

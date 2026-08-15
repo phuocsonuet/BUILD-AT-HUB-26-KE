@@ -1,0 +1,36 @@
+{
+  "artifact_version": "1.0",
+  "frozen_at": "2026-08-03T00:00:00+07:00",
+  "purpose": "Locally frozen citation metadata. This artifact is not a substitute for downloading, reviewing, and archiving the cited primary sources.",
+  "sources": [
+    {
+      "source_id": 1,
+      "claim_reference": "external-vietnam-older-adults-2021",
+      "title": "Population ageing in Vietnam",
+      "publisher": "UNFPA Vietnam",
+      "url": "https://vietnam.unfpa.org/en/publications/policy-brief-inclusion-older-people-community-based-disaster-risk-management-no-one",
+      "publication_date": null,
+      "accessed_date": null,
+      "quoted_metric": "12.6 million people aged 60 years or older in Vietnam in 2021",
+      "review_status": "unverified"
+    },
+    {
+      "source_id": 2,
+      "title": "Phone and smartphone access",
+      "publisher": "UNFPA Vietnam",
+      "url": "https://vietnam.unfpa.org/en/news/official-launch-s-health-moblie-app-health-care-older-persons",
+      "publication_date": null,
+      "accessed_date": null,
+      "review_status": "unverified"
+    },
+    {
+      "source_id": 3,
+      "title": "Family-provided care",
+      "publisher": "Frontiers in Public Health",
+      "url": "https://doi.org/10.3389/fpubh.2023.1216785",
+      "publication_date": "2023-01-01",
+      "accessed_date": null,
+      "review_status": "unverified"
+    }
+  ]
+}

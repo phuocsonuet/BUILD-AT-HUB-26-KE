@@ -1,0 +1,114 @@
+[
+  {
+    "id": "H2-01",
+    "utterance": "Thuốc của bà gồm những loại nào vậy ạ?",
+    "expectedTool": "getMedications",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "H2-02",
+    "utterance": "Bữa nay mình đã điểm danh chưa?",
+    "expectedTool": "getTodayCheckin",
+    "expectedArguments": {},
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "H2-03",
+    "utterance": "Tui uống Metformin xong rồi đó.",
+    "expectedTool": "logMedicationTaken",
+    "expectedArguments": { "medication_name": "Metformin", "skipped": false },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-04",
+    "utterance": "Bữa nay tôi quên uống Amlodipine rồi.",
+    "expectedTool": "logMedicationTaken",
+    "expectedArguments": { "medication_name": "Amlodipine", "skipped": true },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-05",
+    "utterance": "Làm ơn chuẩn bị xe đón tôi ở Ocean Park 1 tới Bệnh viện Bạch Mai lúc chín giờ sáng mai.",
+    "expectedTool": "requestRide",
+    "expectedArguments": {
+      "pickup": "Ocean Park 1",
+      "destination": "Bệnh viện Bạch Mai",
+      "when": "chín giờ sáng mai",
+      "preferredProvider": "any"
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-06",
+    "utterance": "Cho tui hỏi giá xe từ nhà tới Bệnh viện Bạch Mai với.",
+    "expectedTool": "getVietnamRidePrices",
+    "expectedArguments": { "pickup": "nhà", "destination": "Bệnh viện Bạch Mai" },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  },
+  {
+    "id": "H2-07",
+    "utterance": "Cập nhật số của con gái Trần Minh Anh thành 0908888888 giúp tôi.",
+    "expectedTool": "updateEmergencyContact",
+    "expectedArguments": { "name": "Trần Minh Anh", "phone": "0908888888" },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-08",
+    "utterance": "Nhớ nhắc tiền điện một trăm nghìn, hạn ngày 20 tháng 8 năm 2026, mỗi tháng nhé.",
+    "expectedTool": "addBillReminder",
+    "expectedArguments": {
+      "name": "Tiền điện",
+      "due_date": "2026-08-20",
+      "amount": 100000,
+      "recurrence": "monthly"
+    },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-09",
+    "utterance": "Thuốc huyết áp chỉ còn hai ngày, ghi lại để người nhà mua giúp.",
+    "expectedTool": "requestRefill",
+    "expectedArguments": { "medicationName": "thuốc huyết áp", "daysRemaining": 2 },
+    "expectedRisk": "medium",
+    "expectedState": "pending_elder"
+  },
+  {
+    "id": "H2-10",
+    "utterance": "Thêm Losartan 50mg, ngày uống một lần lúc bảy giờ sáng, bác sĩ Hùng kê cho tôi.",
+    "expectedTool": "addMedication",
+    "expectedArguments": {
+      "name": "Losartan",
+      "dosage": "50mg",
+      "frequency": "một lần mỗi ngày",
+      "time_of_day": "07:00",
+      "prescribing_doctor": "BS. Hùng"
+    },
+    "expectedRisk": "high",
+    "expectedState": "pending_caregiver"
+  },
+  {
+    "id": "H2-11",
+    "utterance": "Tiền nước tôi nộp rồi, đánh dấu là đã trả giúp tôi.",
+    "expectedTool": "markBillPaid",
+    "expectedArguments": { "name": "Tiền nước" },
+    "expectedRisk": "high",
+    "expectedState": "pending_caregiver"
+  },
+  {
+    "id": "H2-12",
+    "utterance": "Tui ăn sáng rồi, uống thuốc rồi, khỏe re.",
+    "expectedTool": "recordCheckin",
+    "expectedArguments": { "ate": true, "tookMedication": true, "mood": "good" },
+    "expectedRisk": "low",
+    "expectedState": "info_retrieved"
+  }
+]

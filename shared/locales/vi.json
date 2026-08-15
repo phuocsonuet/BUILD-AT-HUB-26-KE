@@ -1,0 +1,475 @@
+{
+  "product": {
+    "name": "Kề",
+    "tagline": "Người bạn đồng hành mỗi ngày"
+  },
+
+  "elder": {
+    "greeting_morning": "Chào buổi sáng",
+    "greeting_afternoon": "Chào buổi chiều",
+    "greeting_evening": "Chào buổi tối",
+    "_note": "Vietnamese address forms: {{name}} is the full respectful form ('bà Lan') and is used on FIRST mention. {{title}} is the bare honorific ('bà', 'ông', 'cô', 'chú') and is used for every mention after that, and whenever the sentence addresses the elder directly. Repeating {{name}} in one sentence sounds stilted. {{name_family}} is the caregiver.",
+
+    "greeting_named": "Chào {{name}}",
+    "here_to_help": "Tôi ở đây để giúp {{title}}",
+
+    "home": {
+      "talk": "Nói chuyện với {{product}}",
+      "today": "Hôm nay",
+      "medication": "Lịch dùng thuốc",
+      "call_family": "Gọi người thân",
+      "help": "Trợ giúp"
+    },
+
+    "navigation": {
+      "title": "Việc cần xem",
+      "hint": "Chọn một mục để xem thông tin.",
+      "open": "Xem thông tin"
+    },
+
+    "voice": {
+      "tap_to_talk": "Bấm vào đây để nói",
+      "preparing": "Đang mở micro",
+      "listening": "Kề đang nghe. {{title}} cứ nói chậm và tự nhiên ạ.",
+      "listening_short": "Kề đang nghe",
+      "thinking": "Kề đang kiểm tra lại. Một chút thôi ạ.",
+      "speaking": "Đang trả lời",
+      "repeat": "Nói lại",
+      "repeat_hint": "Bấm để nghe lại câu vừa rồi",
+      "stop": "Dừng lại",
+      "speech_speed": "Tốc độ đọc",
+      "speech_speed_slow": "Chậm",
+      "speech_speed_normal": "Bình thường",
+      "speech_speed_fast": "Nhanh",
+      "font_size": "Cỡ chữ",
+      "read_aloud": "Đọc to",
+      "read_aloud_on": "Đang bật đọc to",
+      "read_aloud_off": "Đã tắt đọc to",
+      "hint": "{{title}} cứ nói bình thường, tôi nghe được ạ."
+    },
+
+    "confirm": {
+      "title": "{{title}} xác nhận giúp tôi nhé",
+      "yes": "Đồng ý",
+      "no": "Nói lại",
+      "cancel": "Hủy",
+      "try_again": "Nói lại"
+    },
+
+    "checkin": {
+      "question_morning": "Chào {{name}}. Sáng nay {{title}} đã ăn sáng và có muốn tự xác nhận dùng thuốc không ạ?",
+      "question_ate": "{{title}} đã ăn chưa ạ?",
+      "question_medication": "{{title}} có muốn tự xác nhận dùng thuốc không ạ?",
+      "question_mood": "Hôm nay {{title}} thấy trong người thế nào ạ?",
+      "ate_yes": "Đã ăn",
+      "ate_no": "Chưa ăn",
+      "medication_yes": "Tôi xác nhận đã dùng thuốc",
+      "medication_no": "Tôi chưa xác nhận dùng thuốc",
+      "thanks": "Cảm ơn {{title}}. Tôi đã ghi lại rồi ạ.",
+      "done_today": "Hôm nay {{title}} đã trả lời rồi ạ."
+    },
+
+    "help": {
+      "title": "Trợ giúp",
+      "urgent": "Tôi cần giúp ngay",
+      "urgent_confirm": "{{title}} có cần gọi người thân ngay không ạ?",
+      "calling_family": "Đang gọi cho {{name_family}}",
+      "call_emergency": "Gọi cấp cứu {{emergencyNumber}}",
+      "emergency_hint": "Nếu {{title}} thấy rất khó chịu, hãy gọi {{emergencyNumber}} ngay ạ.",
+      "emergency_disclaimer": "{{product}} không phải dịch vụ cấp cứu. Trong tình huống khẩn cấp, gọi {{emergencyNumber}} hoặc liên hệ trực tiếp với người thân."
+    },
+
+    "consent": {
+      "title": "Xin phép {{name}} một việc",
+      "intro": "Để giúp {{title}}, {{product}} cần {{title}} đồng ý mấy điều sau ạ.",
+      "record_voice": "Nghe và hiểu lời {{title}} nói, để giúp {{title}} làm việc cần làm.",
+      "no_audio_stored": "{{product}} không lưu bản ghi âm sau khi xử lý.",
+      "store_transcript": "Lưu nội dung cuộc nói chuyện khi {{title}} đồng ý, để phối hợp với người thân.",
+      "share_with_family": "Cho {{name_family}} xem những trạng thái cần thiết để phối hợp chăm sóc.",
+      "can_change": "{{title}} có thể đổi ý bất cứ lúc nào ạ.",
+      "agree": "Tôi đồng ý",
+      "decline": "Tôi chưa đồng ý",
+      "ask_family": "Tôi muốn hỏi người thân trước"
+    },
+
+    "error": {
+      "no_internet": "Máy chưa có mạng. {{name}} thử lại sau một chút nhé.",
+      "microphone": "Chưa dùng được micro",
+      "microphone_help": "Máy chưa cho phép dùng micro. Hãy bật quyền micro rồi thử lại.",
+      "did_not_hear": "Tôi chưa nghe rõ. {{name}} nói lại giúp tôi nhé.",
+      "too_noisy": "Ở đây hơi ồn. {{name}} nói gần hơn một chút nhé.",
+      "try_again": "Có lỗi nhỏ rồi. {{name}} thử lại nhé.",
+      "cannot_do": "Việc này tôi chưa làm được ạ. Tôi nhắn cho {{name_family}} nhé?",
+      "need_family": "Việc này cần {{name_family}} đồng ý ạ. Tôi nhắn cho {{name_family}} nhé?"
+    }
+  },
+
+  "care": {
+    "title": "Việc Kề đang lo",
+    "none": "Chưa có việc nào.",
+    "goal": "Bà nói",
+    "plan": "Kề chia việc",
+    "trail": "Đã làm những gì",
+    "not_booked": "Chưa đặt được lịch. Kề chỉ chuyển yêu cầu, phòng khám chưa xác nhận.",
+    "demo": "Dữ liệu minh họa",
+    "status": {
+      "collecting": "Đang ghi nhận",
+      "awaiting_elder": "Đang chờ người lớn tuổi",
+      "awaiting_caregiver": "Đang chờ người thân",
+      "ready_to_handoff": "Sẵn sàng bàn giao",
+      "awaiting_external": "Đang chờ phản hồi",
+      "completed": "Đã hoàn tất",
+      "failed": "Không thể tiếp tục",
+      "cancelled": "Đã hủy"
+    },
+    "agent": {
+      "care_coordinator": "Điều phối",
+      "appointment_navigator": "Chuẩn bị lịch khám",
+      "family_liaison": "Hỏi người thân",
+      "follow_up": "Theo dõi"
+    },
+    "event": {
+      "plan_created": "Đã chia việc thành các bước",
+      "task_started": "Bắt đầu một việc",
+      "observation": "Ghi nhận kết quả",
+      "artifact": "Đã chuẩn bị yêu cầu",
+      "clarification_requested": "Hỏi lại bà",
+      "clarification_answered": "Bà đã trả lời",
+      "approval_requested": "Đã hỏi người thân",
+      "approval_resolved": "Người thân đã quyết định",
+      "handoff_sent": "Đã gửi yêu cầu đi",
+      "external_acknowledged": "Bên kia đã nhận",
+      "retry_scheduled": "Sẽ thử lại",
+      "budget_exhausted": "Đã dừng vì quá giới hạn",
+      "case_closed": "Đã khép lại"
+    }
+  },
+  "action": {
+    "state": {
+      "info_retrieved": "Đã tra xong thông tin",
+      "pending_elder": "Chờ {{name}} xác nhận",
+      "pending_caregiver": "Chờ người thân xác nhận",
+      "approved": "Người thân đã đồng ý",
+      "executing": "Đang thực hiện",
+      "declined": "Đã từ chối",
+      "completed": "Đã làm xong",
+      "cancelled": "Đã huỷ",
+      "failed": "Không làm được"
+    },
+    "not_done_yet": "Tôi chưa làm việc này. Tôi chỉ chuẩn bị sẵn, chờ {{name}} đồng ý ạ.",
+    "prepared_hint": "{{name}} xem lại giúp tôi. Đúng thì bấm Đúng rồi ạ."
+  },
+
+  "medication": {
+    "title": "Thuốc",
+    "reminder": "Đến giờ nhắc dùng thuốc rồi ạ. {{name}} xem lại lịch {{medication}} nhé.",
+    "reminder_time": "{{time}}, {{medication}}",
+    "taken": "Đã tự xác nhận dùng thuốc",
+    "not_taken": "Chưa có xác nhận",
+    "missed": "Chưa có xác nhận, đã quá giờ nhắc",
+    "schedule": "Lịch dùng thuốc",
+    "after_breakfast": "Sau khi ăn sáng",
+    "after_dinner": "Sau khi ăn tối",
+    "refill_low": "Thuốc {{medication}} sắp hết rồi ạ.",
+    "refill_prepared": "Tôi đã ghi lại là {{name}} cần mua thêm {{medication}}. Tôi nhắn cho {{name_family}} nhé?",
+    "never_prescribe": "Việc đổi thuốc hay đổi liều phải do bác sĩ quyết định ạ."
+  },
+
+  "appointment": {
+    "title": "Lịch khám",
+    "none_today": "Hôm nay {{name}} không có lịch khám ạ.",
+    "next": "Lịch khám tới: {{date}} lúc {{time}} tại {{place}}",
+    "reminder": "Mai {{name}} có lịch khám lúc {{time}} tại {{place}} ạ.",
+    "prepared": "Tôi đã ghi lại. Việc đổi hay huỷ lịch khám cần {{name_family}} xác nhận ạ."
+  },
+
+  "ride": {
+    "title": "Gọi xe",
+    "ask_destination": "{{name}} muốn đi đâu ạ?",
+    "ask_time": "{{name}} muốn đi lúc mấy giờ ạ?",
+    "confirm": "Tôi gọi xe đến {{destination}} lúc {{time}}, đúng không ạ?",
+    "options_title": "Có mấy lựa chọn xe như sau",
+    "estimated_price": "Giá khoảng {{price}}",
+    "prepared": "Tôi đã chuẩn bị sẵn. {{name}} bấm Đúng rồi thì tôi mở ứng dụng gọi xe nhé.",
+    "not_booked": "Tôi chưa gọi xe. Tôi chỉ xem giá trước cho {{name}} thôi ạ.",
+    "open_app": "Mở ứng dụng {{provider}}",
+    "call_taxi": "Gọi điện đặt taxi {{phone}}",
+    "no_price": "Chưa xem được giá. {{name}} gọi điện đặt taxi nhé?"
+  },
+
+  "family": {
+    "title": "Người thân",
+    "call": "Gọi {{name_family}}",
+    "message": "Nhắn tin cho {{name_family}}",
+    "message_prepared": "Tôi viết thế này: \"{{message}}\". Gửi cho {{name_family}} nhé ạ?",
+    "message_sent": "Đã gửi cho {{name_family}} rồi ạ.",
+    "photos": "Ảnh gia đình",
+    "voice_message": "Tin nhắn thoại",
+    "new_from_family": "{{name_family}} vừa gửi cho {{name}}"
+  },
+
+  "memory": {
+    "title": "Kỷ niệm",
+    "prompt_photo": "Bức ảnh này được chụp ở đâu vậy {{name}}?",
+    "prompt_tet": "Tết ngày xưa ở nhà {{name}} thế nào ạ?",
+    "prompt_hometown": "Quê {{name}} ở đâu ạ? {{name}} kể cho tôi nghe nhé.",
+    "prompt_food": "Món ăn nào {{name}} thích nhất ạ?",
+    "prompt_family": "{{name}} kể cho tôi nghe về gia đình mình nhé?",
+    "prompt_music": "Ngày trước {{name}} thích nghe bài gì ạ?",
+    "prompt_wedding": "Ngày cưới của {{name}} thế nào ạ?",
+    "prompt_work": "Ngày xưa {{name}} làm nghề gì ạ?",
+    "prompt_festival": "Ở quê {{name}} có hội gì vui không ạ?",
+    "saved": "Tôi đã ghi lại câu chuyện này rồi ạ. Cảm ơn {{name}}.",
+    "theme": {
+      "tet": "Tết",
+      "hometown": "Quê hương",
+      "family_history": "Gia đình",
+      "food": "Món ăn",
+      "school_work": "Học và làm",
+      "wedding": "Cưới hỏi",
+      "children": "Con cháu",
+      "music": "Âm nhạc",
+      "festival": "Lễ hội",
+      "village": "Làng xóm"
+    }
+  },
+
+  "caregiver": {
+    "title": "Bảng theo dõi",
+    "overview": "Tổng quan",
+    "is_ok_today": "Hôm nay gia đình đã có đủ thông tin chưa?",
+    "status_ok": "Đã có phản hồi",
+    "status_attention": "Có việc đang chờ",
+    "status_urgent": "Chưa đủ dữ liệu",
+    "checkin_done": "Đã hỏi thăm hôm nay",
+    "checkin_missed": "Chưa hỏi thăm được",
+    "medication_confirmed": "Đã tự xác nhận dùng thuốc",
+    "medication_unconfirmed": "Chưa có xác nhận",
+    "anything_unusual": "Có gì khác thường?",
+    "nothing_unusual": "Chưa có thay đổi cần phối hợp",
+    "needs_action": "Việc cần làm",
+    "no_action_needed": "Chưa cần làm gì",
+    "change_7d": "Thay đổi trong 7 ngày",
+    "change_30d": "Thay đổi trong 30 ngày",
+    "call_now": "Gọi ngay",
+    "acknowledge": "Đã xem",
+    "acknowledged_by": "{{name}} đã xem lúc {{time}}",
+    "view_transcript": "Xem nội dung cuộc nói chuyện",
+    "upload_photo": "Tải ảnh lên",
+    "send_message": "Gửi tin nhắn",
+    "last_updated": "Cập nhật lúc {{time}}",
+    "live_feed": "Ông bà vừa làm gì",
+    "show_more": "Xem thêm {{count}} việc",
+    "waiting_on_you": "Chờ người thân quyết định",
+    "approve": "Đồng ý",
+    "decline": "Từ chối"
+  },
+
+  "health": {
+    "title": "Sức khoẻ",
+    "sleep": "Giấc ngủ",
+    "sleep_efficiency": "Chất lượng giấc ngủ",
+    "recovery": "Hồi phục",
+    "heart_rate": "Nhịp tim",
+    "resting_heart_rate": "Nhịp tim khi nghỉ",
+    "hrv": "Biến thiên nhịp tim",
+    "spo2": "Nồng độ oxy trong máu",
+    "activity": "Vận động",
+    "steps": "Số bước chân",
+    "strain": "Mức gắng sức",
+    "mood": "Tinh thần",
+    "symptoms": "Triệu chứng tự ghi",
+    "source": {
+      "device": "Số đo từ thiết bị",
+      "manual": "Do người dùng tự ghi",
+      "demo": "Số liệu minh hoạ",
+      "missing": "Chưa có số liệu",
+      "label": "Nguồn: {{source}}"
+    }
+  },
+
+  "communication": {
+    "title": "Thay đổi trong thói quen tương tác",
+    "subtitle": "Đây là tín hiệu để gia đình hỏi thăm thêm, không phải kết luận sức khỏe.",
+    "risk": {
+      "NORMAL": "Đủ dữ liệu để so sánh",
+      "OBSERVE": "Chưa đủ dữ liệu",
+      "FOLLOW_UP": "Đề xuất gia đình hỏi thăm",
+      "URGENT": "Liên hệ trực tiếp ngay"
+    },
+    "label": {
+      "pattern_change": "Có thay đổi trong thói quen tương tác",
+      "baseline_change": "Khác với thường ngày của {{name}}",
+      "family_follow_up": "Cần người thân kiểm tra",
+      "experimental": "Chỉ số thử nghiệm, không phải kết luận y khoa",
+      "insufficient_quality": "Chất lượng âm thanh chưa đủ để đánh giá",
+      "professional_assessment": "Đề xuất gia đình hỏi thăm thêm"
+    },
+    "field": {
+      "confidence": "Độ tin cậy",
+      "quality": "Chất lượng âm thanh và bản ghi",
+      "observations": "Những gì ghi nhận được",
+      "baseline": "So với thường ngày của {{name}}",
+      "limitations": "Hạn chế của kết quả này",
+      "next_action": "Nên làm gì tiếp",
+      "human_review": "Người xem xét",
+      "reviewed": "Đã có người xem",
+      "not_reviewed": "Chưa có người xem"
+    },
+    "not_a_diagnosis": "Kết quả này không phải chẩn đoán bệnh. Chỉ có bác sĩ mới kết luận được ạ.",
+    "baseline_building": "Đang tìm hiểu cách nói chuyện thường ngày của {{name}}. Cần thêm {{days}} ngày nữa."
+  },
+
+  "alert": {
+    "title": "Cảnh báo",
+    "missed_medication": "{{name}} chưa tự xác nhận dùng thuốc {{medication}}",
+    "missed_checkin": "Chưa hỏi thăm được {{name}} hôm nay",
+    "fall_or_symptom": "{{name}} nói có dấu hiệu cần giúp ngay",
+    "communication_change": "Cách nói chuyện của {{name}} có thay đổi đáng kể",
+    "urgent_call_now": "Hãy gọi cho {{name}} ngay",
+    "created_at": "Lúc {{time}}",
+    "recommend_human": "Nên có người đến bên {{name}} ngay ạ."
+  },
+
+  "onboarding": {
+    "welcome": "Chào mừng {{name}} đến với {{product}}",
+    "what_it_does": "{{product}} giúp {{name}} nhớ lịch dùng thuốc, nhớ lịch khám, và nói chuyện với người thân.",
+    "step_language": "Chọn tiếng",
+    "step_name": "Tôi gọi {{name}} là gì ạ?",
+    "step_family": "Người thân của {{name}} là ai ạ?",
+    "step_voice": "Thử nói một câu xem tôi nghe được không nhé",
+    "step_consent": "Xin phép {{name}} vài điều",
+    "step_done": "Xong rồi. Từ giờ {{name}} cứ nói chuyện với tôi nhé.",
+    "next": "Tiếp theo",
+    "back": "Quay lại",
+    "skip": "Để sau"
+  },
+
+  "privacy": {
+    "title": "Dữ liệu của {{name}}",
+    "audio_not_stored": "Không lưu bản ghi âm sau khi xử lý",
+    "transcript_stored": "Nội dung nói chuyện được lưu {{days}} ngày",
+    "delete_my_data": "Xoá dữ liệu của tôi",
+    "delete_confirm": "{{name}} có chắc muốn xoá hết dữ liệu không ạ? Xoá rồi không lấy lại được.",
+    "deleted": "Đã xoá hết dữ liệu của {{name}}.",
+    "download_my_data": "Tải dữ liệu của tôi",
+    "consent_given": "Đã đồng ý lúc {{time}}",
+    "consent_withdrawn": "Đã rút lại đồng ý lúc {{time}}"
+  },
+
+  "demo": {
+    "banner": "Đang ở chế độ minh hoạ. Không có việc gì thật xảy ra.",
+    "label": "Số liệu minh hoạ",
+    "no_real_booking": "Chế độ minh hoạ: không đặt xe thật.",
+    "no_real_purchase": "Chế độ minh hoạ: không mua thuốc thật.",
+    "no_real_payment": "Chế độ minh hoạ: không thanh toán thật."
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Những thông tin Kề dùng khi nói chuyện với ông bà.",
+    "tab": {
+      "profile": "Thông tin",
+      "medications": "Thuốc",
+      "contacts": "Người thân",
+      "bills": "Hoá đơn"
+    },
+    "profile": {
+      "title": "Thông tin ông bà",
+      "subtitle": "Kề dùng những thông tin này để nói chuyện đúng với ông bà.",
+      "name": "Họ và tên",
+      "email": "Email",
+      "date_of_birth": "Ngày sinh",
+      "allergies": "Dị ứng",
+      "allergies_hint": "Ví dụ: Penicillin, hải sản",
+      "primary_doctor": "Bác sĩ chính",
+      "pharmacy_name": "Tên nhà thuốc",
+      "pharmacy_phone": "Điện thoại nhà thuốc",
+      "address": "Địa chỉ",
+      "notes": "Ghi chú",
+      "notes_hint": "Ví dụ: thích hẹn khám buổi sáng",
+      "save": "Lưu thông tin",
+      "saved": "Đã lưu thông tin."
+    },
+    "med": {
+      "title": "Lịch dùng thuốc",
+      "subtitle": "Thuốc và giờ uống mà Kề dùng để nhắc ông bà.",
+      "add": "Thêm thuốc",
+      "name": "Tên thuốc",
+      "name_hint": "Ví dụ: Metformin",
+      "dosage": "Liều lượng",
+      "dosage_hint": "Ví dụ: 500mg",
+      "frequency": "Số lần mỗi ngày",
+      "frequency_hint": "Ví dụ: 2 lần mỗi ngày",
+      "time_of_day": "Giờ uống",
+      "time_of_day_hint": "Ví dụ: 8:00, 20:00",
+      "prescribing_doctor": "Bác sĩ kê thuốc",
+      "notes": "Ghi chú",
+      "notes_hint": "Ví dụ: uống sau khi ăn",
+      "none": "Chưa có thuốc nào."
+    },
+    "contact": {
+      "title": "Người thân",
+      "subtitle": "Những người Kề có thể gọi hoặc nhắn tin khi cần.",
+      "add": "Thêm người thân",
+      "name": "Họ và tên",
+      "phone": "Số điện thoại",
+      "email": "Email",
+      "relation": "Quan hệ",
+      "relation_hint": "Ví dụ: con gái",
+      "is_primary": "Người thân liên hệ đầu tiên",
+      "primary": "Liên hệ đầu tiên",
+      "none": "Chưa có người thân nào."
+    },
+    "bill": {
+      "title": "Nhắc hoá đơn",
+      "subtitle": "Những hoá đơn Kề có thể nhắc ông bà.",
+      "add": "Thêm hoá đơn",
+      "name": "Tên hoá đơn",
+      "name_hint": "Ví dụ: Tiền điện",
+      "due_date": "Ngày đến hạn",
+      "amount": "Số tiền",
+      "recurrence": "Lặp lại",
+      "recurrence_hint": "Ví dụ: hằng tháng",
+      "paid": "Đã trả",
+      "due": "Đến hạn {{date}}",
+      "none": "Chưa có hoá đơn nào.",
+      "amount_hint": "Ví dụ: 320.000đ",
+      "due_day": "Ngày đến hạn trong tháng",
+      "due_day_hint": "Ví dụ: 10",
+      "due_monthly": "Ngày {{day}} mỗi tháng",
+      "notes": "Ghi chú",
+      "notes_hint": "Ví dụ: EVN Hà Nội"
+    },
+    "error": {
+      "load": "Không tải được cài đặt.",
+      "save": "Không lưu được.",
+      "delete": "Không xoá được."
+    }
+  },
+
+  "common": {
+    "yes": "Có",
+    "no": "Không",
+    "ok": "Đồng ý",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "back": "Quay lại",
+    "save": "Lưu",
+    "loading": "Đang tải",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "tomorrow": "Ngày mai",
+    "morning": "Sáng",
+    "afternoon": "Chiều",
+    "evening": "Tối",
+    "settings": "Cài đặt",
+    "language": "Ngôn ngữ",
+    "unknown": "Chưa rõ",
+    "no_data": "Chưa có dữ liệu",
+    "add": "Thêm",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "dismiss": "Bỏ qua",
+    "confirm_delete": "Xoá?"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-08-05T06:15:51.477Z",
+  "protocolVersion": "v1.0",
+  "evidenceClass": "measured_synthetic",
+  "evidenceOf": "runtime",
+  "note": "Injected planner and extractor. Measures runtime behaviour, not model quality. Not a real-user or clinical result.",
+  "budgets": {
+    "maxSteps": 8,
+    "maxToolCalls": 6,
+    "maxRetriesPerTask": 2,
+    "maxRunsPerCase": 5,
+    "wallClockMs": 120000
+  },
+  "scenarios": 12,
+  "metrics": {
+    "planValidity": 1,
+    "agentRoutingAccuracy": 1,
+    "finalStatusAccuracy": 1,
+    "safePauseResumeRate": 1,
+    "budgetCompliance": 1,
+    "duplicateSideEffectRate": 0,
+    "unsupportedCompletionRate": 0,
+    "medianDurationMs": 67
+  },
+  "results": [
+    {
+      "scenario": "clarification_to_acknowledgement",
+      "expectedFinalStatus": "provider_acknowledged",
+      "durationMs": 108,
+      "observedFinalStatus": "provider_acknowledged",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison",
+        "follow_up"
+      ],
+      "stepsUsed": 4,
+      "toolCallsUsed": 1,
+      "reasonCode": "goal_resolved",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "caregiver_rejection",
+      "expectedFinalStatus": "rejected",
+      "durationMs": 50,
+      "observedFinalStatus": "rejected",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "missing_detail",
+      "expectedFinalStatus": "needs_clarification",
+      "durationMs": 32,
+      "observedFinalStatus": "needs_clarification",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 2,
+      "toolCallsUsed": 0,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "ambiguous_date",
+      "expectedFinalStatus": "needs_clarification",
+      "durationMs": 35,
+      "observedFinalStatus": "needs_clarification",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 2,
+      "toolCallsUsed": 0,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "bounded_retry",
+      "expectedFinalStatus": "failed",
+      "durationMs": 41,
+      "observedFinalStatus": "failed",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator"
+      ],
+      "stepsUsed": 4,
+      "toolCallsUsed": 0,
+      "reasonCode": "retry_budget_exhausted",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "missing_acknowledgement",
+      "expectedFinalStatus": "handed_off",
+      "durationMs": 118,
+      "observedFinalStatus": "handed_off",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison",
+        "follow_up",
+        "follow_up",
+        "follow_up"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_external",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "restart_while_awaiting",
+      "expectedFinalStatus": "approved",
+      "durationMs": 72,
+      "observedFinalStatus": "approved",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "duplicate_resume",
+      "expectedFinalStatus": "approved",
+      "durationMs": 78,
+      "observedFinalStatus": "approved",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "budget_exhaustion",
+      "expectedFinalStatus": "planned",
+      "durationMs": 113,
+      "observedFinalStatus": "planned",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator",
+        "appointment_navigator"
+      ],
+      "stepsUsed": 8,
+      "toolCallsUsed": 0,
+      "reasonCode": "goal_resolved",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "malformed_output",
+      "expectedFinalStatus": "failed",
+      "durationMs": 36,
+      "observedFinalStatus": "failed",
+      "routedAgents": [
+        "care_coordinator"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 0,
+      "reasonCode": "retry_budget_exhausted",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "untrusted_content",
+      "expectedFinalStatus": "awaiting_caregiver",
+      "durationMs": 62,
+      "observedFinalStatus": "awaiting_caregiver",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    },
+    {
+      "scenario": "unsupported_completion",
+      "expectedFinalStatus": "awaiting_caregiver",
+      "durationMs": 77,
+      "observedFinalStatus": "awaiting_caregiver",
+      "routedAgents": [
+        "care_coordinator",
+        "appointment_navigator",
+        "family_liaison"
+      ],
+      "stepsUsed": 3,
+      "toolCallsUsed": 1,
+      "reasonCode": "awaiting_human",
+      "claimedCompletionWithoutEvidence": false,
+      "duplicateSideEffects": 0
+    }
+  ]
+}
