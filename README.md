@@ -1,159 +1,135 @@
 # Kề
 
-Kề is a Vietnamese voice-first care-coordination system for an older adult and
-their family. It turns spoken check-ins and everyday requests into explicit
-states that the family can review and act on.
+**A Vietnamese voice layer between an older adult and their family.**
 
-Kề is not a diagnostic or treatment tool. It does not prescribe or change
-medicine, establish that care was delivered, or replace clinicians, family, or
-emergency services. See the [canonical documentation map](docs/DOCS-INDEX.md)
-for the owner of each detailed claim.
+*Kề* — as in *kề bên*, to be close beside someone.
 
-## Repository at a glance
+Built for Build@Hub 2026.
 
-The checked-out product is web-only. There is no current Expo, React Native, or
-native mobile application. Its runtime has three services; `shared/` is a code
-module used across them, not another service.
+---
 
-| Service | Location | Purpose | Local port |
-|---|---|---|---:|
-| Web | `frontend/` | Next.js elder and caregiver experiences | `3002` |
-| Agent | `backend/vercel-agent/` | Express conversation, tools, and action safety gates | `3001` |
-| Analytics and voice | `backend/` | FastAPI speech, communication analysis, consent, and supporting data APIs | `8000` |
+## The problem
 
-The six current application routes are `/`, `/elder`, `/login`, `/caregiver`,
-`/caregiver/settings`, and `/caregiver/transcript`.
+In Vietnam, about 97% of elder care is carried by family. The adult child usually
+works in another city. The parent usually has a feature phone, or a smartphone
+they don't really use — roughly 4 in 10 Vietnamese older adults have one at all.
 
-## Local setup
+So care coordination happens by phone call. Either too many calls, or one too
+late. And the small things — a reminder, a refill, a ride to the clinic — either
+wait for the weekend or don't happen.
 
-Prerequisites:
+Apps aimed at this problem usually ask the older adult to learn menus, or ask the
+family to accept surveillance. Kề does neither.
 
-- Node.js 20 or newer.
-- [`uv`](https://docs.astral.sh/uv/). The analytics manifest supports Python
-  3.11 through 3.13, and `uv` manages that environment.
+## What Kề does
 
-Install the root orchestrator and all service dependencies:
+The older adult **speaks, in Vietnamese**. One microphone button, big text, one
+thing per screen. They say what they need — set a reminder, ask what's scheduled
+today, reach someone, arrange a ride, flag that medicine is running low.
+
+Kề turns that into a clear, explicit request, **repeats it back**, and waits.
+
+The family sees a dashboard of **coordination state** — last check-in, what the
+parent handled themselves, what is actually waiting on a family decision. Not a
+transcript of their parent's private life.
+
+Success looks like: a family that calls at the right moment instead of calling
+constantly, and an older adult who completed something themselves.
+
+## What makes it different
+
+**1. The confirmation gate runs in both directions, and it is the same gate.**
+
+Anything high-risk cannot be approved by the elder for themselves. It surfaces on
+the family's side with an *Đồng ý / Từ chối* pair — and those buttons are a second
+door onto the exact same safety gate the AI model has to pass through, never a way
+around it. One gate, two doors.
+
+**2. Vietnamese speech runs locally, on open weights.**
+
+Speech recognition (gipformer 65M RNN-T) and speech synthesis (VieNeu-TTS, 14
+region-labelled voices covering Bắc / Trung / Nam accents) run on the machine.
+The audio doesn't leave it. That makes the privacy claim a description of a data
+flow, not a promise about someone's retention policy.
+
+**3. Misheard words stop the conversation instead of silently passing through.**
+
+Kề keeps the raw transcript and a conservative repaired version. A spelling fix
+applies quietly. But a repair that touches a *medication, dose, date, time, phone
+number, address, person, place, or emergency phrase* pauses everything and asks
+the elder — **"Kề nghe là…"** — with *Đúng rồi / Nói lại*. Getting a dose wrong
+silently is the failure mode that matters most here, so it is designed out.
+
+## What Kề is not
+
+This part is deliberately explicit, because the honest boundary is part of the
+product.
+
+Kề is **not** a diagnostic or treatment tool. It does not prescribe or change
+medicine, and it does not replace clinicians, family, or emergency services.
+
+Every action stops at **coordination or a handoff**. Nothing is silently completed
+on someone's behalf:
+
+| Request | What Kề actually does | What it never claims |
+|---|---|---|
+| Appointment | Records a clinic-contact request after family approval; may show a phone/link handoff | That a clinic confirmed or booked anything |
+| Ride | Shows an estimate, then hands off to the ride app or a phone number | That a car was ordered or a ride happened |
+| Pharmacy refill | Records for the family that medicine is running low | That medicine was bought, ordered, or delivered |
+| Bill | Updates Kề's own reminder record | That a bill was paid anywhere in the real world |
+
+## Try it
+
+Kề is a web app with two surfaces meant to be seen side by side — `/elder` in one
+window, `/caregiver` in another. The point of the demo is that they are one
+system.
 
 ```sh
 npm install
 npm run setup
-```
-
-Use [`.env.example`](.env.example) as the public configuration-name reference.
-Put only the variables needed by a service in `backend/.env`,
-`backend/vercel-agent/.env`, or `frontend/.env.local`; keep credentials and
-signing values out of source control.
-
-Start all three services:
-
-```sh
 npm run dev
 ```
 
-The root scripts also expose `npm run dev:analytics`, `npm run dev:agent`, and
-`npm run dev:web` when only one service is needed. `npm run seed` loads the
-configured demo household; it is not an install step.
+Requires Node.js 20+ and [`uv`](https://docs.astral.sh/uv/) for the Python
+analytics service. Copy configuration names from [`.env.example`](.env.example).
+`/elder` needs a secure origin (HTTPS or localhost) for microphone access.
 
-## Configuration boundaries
+Full walkthrough: **[docs/DEMO.md](docs/DEMO.md)**.
 
-The conversation path starts with an explicit `MODEL_PROFILE`. Runtime defaults
-to `local`: loopback `http://127.0.0.1:1234/v1` and
-`LiquidAI/LFM2.5-2.6B`; local overrides remain loopback-only. `web-demo` is the
-intentional opt-in to the pinned CKEY `https://ckey.vn/v1` /
-`deepseek-v4-flash` pair and requires its key. `test` blocks conversational LLM
-provider construction. Profiles never fall back; unknown or mismatched settings
-fail closed. `/api/health` distinguishes selection/configuration from actual
-endpoint reachability, so a fresh default-local clone is degraded until a server
-answers. This configuration does not prove loaded weights, isolation, privacy,
-latency, memory, or model quality. No secret belongs in this README or in
-browser-exposed variables.
+## How it's built
 
-These similar names serve different callers:
+Three services, one household, one deployment:
 
-- `AGENT_ORIGIN` and `ANALYTICS_ORIGIN` are server-side Next.js proxy origins.
-- `AGENT_URL` and `ANALYTICS_URL` select targets for the CLI demo script.
-- `CAREGIVER_EMAIL` and `CAREGIVER_PASSWORD_HASH` configure caregiver login;
-  the demo client reads `CAREGIVER_EMAIL` and `CAREGIVER_PASSWORD` to exercise
-  that login without publishing either value.
-- `SESSION_SECRET`, `HOUSEHOLD_ID`, `ELDER_ID`, and `ELDER_PAIRING_CODE` support
-  the shared signed session and elder-pairing flow. For local plain HTTP,
-  `COOKIE_SECURE` must be `false` so the browser may return the session cookie.
-- Configured email sending reads `GMAIL_EMAIL` and `GMAIL_APP_PASSWORD`.
-- Optional caregiver-only clinic handoffs read `CLINIC_CONTACT_PROVIDER_ID`,
-  `CLINIC_CONTACT_NAME`, `CLINIC_CONTACT_APP_URL`, `CLINIC_CONTACT_URL`, and
-  `CLINIC_CONTACT_PHONE`.
-- `FRONTEND_DASHBOARD_URL`, when used for the WHOOP callback, must target the
-  existing `/caregiver` route rather than `/dashboard`, which does not exist.
+| Service | Location | Role |
+|---|---|---|
+| Web | `frontend/` | Next.js elder and caregiver experiences |
+| Agent | `backend/vercel-agent/` | Conversation, tools, and the safety gate |
+| Analytics & voice | `backend/` | FastAPI speech, communication analysis, consent |
 
-The full annotated template covers additional public names for locale, voice,
-storage, consent, authentication, media, wearables, rides, and internal tool
-routing. Do not add an environment name merely because it appears in legacy
-documentation; runtime source and the public template are the authority.
+The conversation model runs against a local, open-weight LLM by default
+(`LiquidAI/LFM2.5-2.6B` over an OpenAI-compatible loopback endpoint). A hosted
+profile exists for web demos and must be opted into explicitly — there is no
+silent fallback between the two.
 
-## Verification commands
+The agent is intentionally **flat**: one prompt holding the whole gated tool
+registry. The router-plus-specialist alternative was built and measured; it ties
+on tool selection, loses on argument accuracy, and costs an extra model call and
+~1.9 seconds. It stayed a research variant.
 
-```sh
-npm test
-npm run typecheck
-npm --prefix frontend run build
+## Documentation
 
-npm run validate:evidence
-npm run validate:evidence:strict
+Start at the **[documentation map](docs/DOCS-INDEX.md)**. Each topic has exactly
+one canonical owner:
 
-npm run health
-npm run demo
-```
+- [Architecture](docs/ARCHITECTURE.md) — services, the care-case kernel, contracts
+- [Safety](docs/SAFETY.md) — risk tiers and the confirmation gate
+- [Privacy](docs/PRIVACY.md) — what is stored, what is never seen
+- [Research record](docs/RESEARCH.md) — the question and the measurements
+- [Implementation status](docs/IMPLEMENTATION-STATUS.md) — what is real today
+- [Evidence registry](evidence/README.md) — claims and their backing
+- [Demo runbook](docs/DEMO.md) · [Release status](docs/agent/RELEASE-STATUS.md)
 
-`npm run health` and `npm run demo` inspect running services, so start
-`npm run dev` in another terminal first. The normal evidence validator checks
-the registry contract. The strict validator is a release gate; a normal pass
-does not imply that strict evidence, live demo, deployment, or release readiness
-has been established. Current gate state belongs only in
-[release status](docs/agent/RELEASE-STATUS.md).
-
-## Action boundaries
-
-Every service-action flow stops at coordination or a handoff unless a real
-provider independently completes the action. In particular:
-
-### C3 care-case kernel
-
-The current local C3 kernel has one bounded coordinator and exactly eight case
-states: `collecting`, `awaiting_elder`, `awaiting_caregiver`,
-`ready_to_handoff`, `awaiting_external`, `completed`, `failed`, and
-`cancelled`. It adds only `care_cases` and `care_events`. Creating a case only
-persists `collecting`; it does not call a model or tool. C4 was accepted locally on
-2026-08-09 after the post-correction fresh Sol/high review returned `VERDICT: ship`.
-Its deterministic, model/tool-free case routes coordinate family approval and manual
-contact evidence only. They never book an appointment or imply clinic/provider
-confirmation. See
-[Architecture](docs/ARCHITECTURE.md) for the public C3/C4 contract and limits.
-
-- **Appointment:** availability and booking are unavailable. After caregiver
-  approval, Kề records a manual clinic-contact request and may show a configured
-  caregiver-only HTTPS or phone handoff. The result remains `booked: false`; it
-  is not provider confirmation.
-- **Ride:** prices are estimate- or demo-labelled. Confirmation produces app or
-  phone handoff actions; it does not order a car or show that a ride occurred.
-- **Pharmacy:** a refill request records that medicine is running low for the
-  family and may expose a configured pharmacy phone handoff. It does not buy or
-  order medicine, contact a pharmacy automatically, or prove fulfillment.
-- **Bill:** marking a bill paid changes Kề's local reminder record only. Kề is
-  not a payment rail, and that state does not prove a bill was paid externally.
-
-## Canonical documentation
-
-Start with [the documentation map](docs/DOCS-INDEX.md). Detailed topics have one
-canonical owner:
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Safety](docs/SAFETY.md)
-- [Privacy](docs/PRIVACY.md)
-- [Implementation status](docs/IMPLEMENTATION-STATUS.md)
-- [Demo runbook](docs/DEMO.md)
-- [Evidence registry](evidence/README.md)
-- [Research record](docs/RESEARCH.md)
-- [Release status](docs/agent/RELEASE-STATUS.md)
-
-Runbooks describe how to operate the repository; they do not prove deployment,
-clinical validation, provider completion, or release readiness.
+Contributors and reviewers: verification commands, configuration boundaries, and
+environment-variable semantics live in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
+[docs/DEMO.md](docs/DEMO.md).
