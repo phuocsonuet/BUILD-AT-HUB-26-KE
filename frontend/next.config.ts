@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     turbopack: {
         root: path.join(__dirname, ".."),
     },
+    outputFileTracingRoot: path.join(__dirname, ".."),
 
     /**
      * Both backends are proxied under this app's own origin.

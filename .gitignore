@@ -26,4 +26,5 @@ backend/vercel-agent/data/
 Thumbs.db
 
 .vercel
+.vercel-home
 .env*

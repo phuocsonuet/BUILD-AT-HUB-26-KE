@@ -9,12 +9,10 @@
     "setup:analytics:light": "uv sync --directory backend",
     "setup:agent": "npm --prefix backend/vercel-agent install",
     "setup:web": "npm --prefix frontend install",
-
     "dev": "concurrently -k -n analytics,agent,web -c blue,green,magenta \"npm:dev:analytics\" \"npm:dev:agent\" \"npm:dev:web\"",
     "dev:analytics": "uv run --directory backend --extra vieneu uvicorn server:app --reload --host 0.0.0.0 --port 8000",
     "dev:agent": "npm --prefix backend/vercel-agent run dev",
     "dev:web": "npm --prefix frontend run dev",
-
     "health": "node scripts/health.mjs",
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:evidence:strict": "node scripts/validate-evidence.mjs --strict",
@@ -35,7 +33,8 @@
     "typecheck": "npm --prefix backend/vercel-agent run typecheck && npm --prefix frontend run typecheck"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "vercel": "^59.1.3"
   },
   "engines": {
     "node": ">=20"
