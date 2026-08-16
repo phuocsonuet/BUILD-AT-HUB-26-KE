@@ -1,0 +1,336 @@
+{
+  "run_status": "jobs_prepared",
+  "deck_name": "ke_buildathub_2026",
+  "selected_backend": "built-in image tool",
+  "sample_generation_method": {
+    "backend_used": "built-in image tool",
+    "tool_name": "image_gen",
+    "mode": "generate/edit with local reference images",
+    "prompt_source": "parent-generated approved Slide 3 product proof prompt",
+    "size": "16:9 landscape, built-in default",
+    "quality": "built-in default",
+    "approved_sample_path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+    "input_context_preparation": "Parent inspected every local strict asset with view_image; workers should use referenced_image_paths when inputs are listed.",
+    "handoff_rule": "Use the built-in image_gen tool only and return a blocker if unavailable."
+  },
+  "max_concurrent_slides": 3,
+  "slides": [
+    {
+      "slide_id": "slide_01",
+      "number": 1,
+      "title": "Kề",
+      "job": "prompts/slide_01.json",
+      "out": "origin_image/slide_01.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        },
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\frontend\\public\\images\\landing\\ke-listens-hero.png",
+          "role": "strict input hero photograph",
+          "fidelity": "preserve the woman, phone, table, and natural photography; crop only for composition"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "recorded",
+      "dispatch": {
+        "agent_id": "/root/slide_01",
+        "agent_nickname": "slide_01",
+        "prompt": "prompts/slide_01.json",
+        "prompt_sha256": "edb1a3b9e4b02155ba735ea3c09bff04d111a1200718692552b621cb34a5a242",
+        "dispatched_at": "2026-08-16T06:32:49Z"
+      },
+      "result": {
+        "agent_id": "/root/slide_01",
+        "backend_used": "built-in image tool",
+        "selected_source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a00945-7608-7390-9daa-d6e7faf96721\\exec-70f61dbc-f1b4-4e27-b437-e8bd2ba4ddaa.png",
+        "selected_source_sha256": "04cbdedd0686a9e14d6eec5b231aa7e128eb7092cd011d906beef02744b32816",
+        "final_image": "origin_image/slide_01.png",
+        "final_image_sha256": "04cbdedd0686a9e14d6eec5b231aa7e128eb7092cd011d906beef02744b32816",
+        "expected_backend": "built-in image tool",
+        "expected_backend_labels": [
+          "built-in image tool",
+          "image_gen"
+        ],
+        "sample_generation_method_matched": true,
+        "qa_note": "Sparse cover; exact Kề brand, promise, team line and preserved hero photo are readable.",
+        "recorded_at": "2026-08-16T06:36:03Z"
+      },
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_02",
+      "number": 2,
+      "title": "She owns a smartphone. She still has to wait for help.",
+      "job": "prompts/slide_02.json",
+      "out": "origin_image/slide_02.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "recorded",
+      "dispatch": {
+        "agent_id": "/root/slide_02",
+        "agent_nickname": "slide_02",
+        "prompt": "prompts/slide_02.json",
+        "prompt_sha256": "305b5270649dec075957757b9c4e15a2ad265e725c479abc96cfb7104cafc96d",
+        "dispatched_at": "2026-08-16T06:32:50Z"
+      },
+      "result": {
+        "agent_id": "/root/slide_02",
+        "backend_used": "built-in image tool",
+        "selected_source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a00945-93a0-7122-8b30-8d9f55b8aa83\\exec-1ea72c1e-3d47-4832-8f74-64878d7db123.png",
+        "selected_source_sha256": "097ad28319c58653d7dc041190e04171f16438078bc6de018c41d10e16a5f28b",
+        "final_image": "origin_image/slide_02.png",
+        "final_image_sha256": "097ad28319c58653d7dc041190e04171f16438078bc6de018c41d10e16a5f28b",
+        "expected_backend": "built-in image tool",
+        "expected_backend_labels": [
+          "built-in image tool",
+          "image_gen"
+        ],
+        "sample_generation_method_matched": true,
+        "qa_note": "Strong hierarchy; interview story, 8/8, 8/8, 7/8 metrics and n=8 limitation are readable and accurate.",
+        "recorded_at": "2026-08-16T06:35:08Z"
+      },
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_03",
+      "number": 3,
+      "title": "One voice for the elder. One clear list for the family.",
+      "job": "prompts/slide_03.json",
+      "out": "origin_image/slide_03.png",
+      "input_images": [],
+      "requires_context_images": false,
+      "status": "accepted",
+      "dispatch": null,
+      "result": {
+        "final_image": "origin_image/slide_03.png",
+        "accepted_sample": true
+      },
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_04",
+      "number": 4,
+      "title": "Safety is the workflow, not a warning label.",
+      "job": "prompts/slide_04.json",
+      "out": "origin_image/slide_04.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "recorded",
+      "dispatch": {
+        "agent_id": "/root/slide_04",
+        "agent_nickname": "slide_04",
+        "prompt": "prompts/slide_04.json",
+        "prompt_sha256": "9d85daeec1acba0e8f197e0d69d8f6fb4eca309f309f51d65bdbedc84ac54ad9",
+        "dispatched_at": "2026-08-16T06:32:51Z"
+      },
+      "result": {
+        "agent_id": "/root/slide_04",
+        "backend_used": "built-in image tool",
+        "selected_source": "C:\\Users\\ADMIN\\.codex\\generated_images\\01a00945-b1b6-7841-b3cc-91ce8ec36826\\exec-9f3f24d7-18be-421c-8656-fbfda3e24029.png",
+        "selected_source_sha256": "6a68ddb0972dc5a4ee1e5f24e47b950db42b4347e02a2fe00b69e9ed3b0a7309",
+        "final_image": "origin_image/slide_04.png",
+        "final_image_sha256": "6a68ddb0972dc5a4ee1e5f24e47b950db42b4347e02a2fe00b69e9ed3b0a7309",
+        "expected_backend": "built-in image tool",
+        "expected_backend_labels": [
+          "built-in image tool",
+          "image_gen"
+        ],
+        "sample_generation_method_matched": true,
+        "qa_note": "Clear architecture; exact stage labels, dominant safety gate, confirmation paths, approved and blocked outcomes are readable.",
+        "recorded_at": "2026-08-16T06:35:27Z"
+      },
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_05",
+      "number": 5,
+      "title": "Start with the families already carrying the care load.",
+      "job": "prompts/slide_05.json",
+      "out": "origin_image/slide_05.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "dispatched",
+      "dispatch": {
+        "agent_id": "/root/slide_02",
+        "agent_nickname": "slide_02",
+        "prompt": "prompts/slide_05.json",
+        "prompt_sha256": "162289a9870e920aeda2ade8f3254c6a41f04f89b983daa6ea0469e099e05112",
+        "dispatched_at": "2026-08-16T06:36:03Z"
+      },
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_06",
+      "number": 6,
+      "title": "Trust is the go-to-market channel.",
+      "job": "prompts/slide_06.json",
+      "out": "origin_image/slide_06.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "dispatched",
+      "dispatch": {
+        "agent_id": "/root/slide_04",
+        "agent_nickname": "slide_04",
+        "prompt": "prompts/slide_06.json",
+        "prompt_sha256": "a46c87e384e89241bd140c347f4b5eb0c27194fc59ffc57ec9fe36b506697ddb",
+        "dispatched_at": "2026-08-16T06:36:04Z"
+      },
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_07",
+      "number": 7,
+      "title": "Kề is coordination, not another health dashboard.",
+      "job": "prompts/slide_07.json",
+      "out": "origin_image/slide_07.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "dispatched",
+      "dispatch": {
+        "agent_id": "/root/slide_01",
+        "agent_nickname": "slide_01",
+        "prompt": "prompts/slide_07.json",
+        "prompt_sha256": "c2a256e24974d03ea398e65ae3f724e7add6548eaf11689b4d68041fd40b0abc",
+        "dispatched_at": "2026-08-16T06:36:16Z"
+      },
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_08",
+      "number": 8,
+      "title": "A household subscription, with commerce only after consent.",
+      "job": "prompts/slide_08.json",
+      "out": "origin_image/slide_08.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "pending",
+      "dispatch": null,
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_09",
+      "number": 9,
+      "title": "Built by technologists, checked by geriatrics.",
+      "job": "prompts/slide_09.json",
+      "out": "origin_image/slide_09.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "pending",
+      "dispatch": null,
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_10",
+      "number": 10,
+      "title": "The prototype is real. The clinical claims are not.",
+      "job": "prompts/slide_10.json",
+      "out": "origin_image/slide_10.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "pending",
+      "dispatch": null,
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_11",
+      "number": 11,
+      "title": "Live demo: one request, five moments of truth.",
+      "job": "prompts/slide_11.json",
+      "out": "origin_image/slide_11.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "pending",
+      "dispatch": null,
+      "result": null,
+      "blocker": null
+    },
+    {
+      "slide_id": "slide_12",
+      "number": 12,
+      "title": "Let older adults ask for help without giving up control.",
+      "job": "prompts/slide_12.json",
+      "out": "origin_image/slide_12.png",
+      "input_images": [
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+          "role": "approved Slide 3 style reference",
+          "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+        },
+        {
+          "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\frontend\\public\\images\\landing\\ke-listens-hero.png",
+          "role": "strict input hero photograph, alternate crop",
+          "fidelity": "preserve the woman, phone, table, and natural photography"
+        }
+      ],
+      "requires_context_images": true,
+      "status": "pending",
+      "dispatch": null,
+      "result": null,
+      "blocker": null
+    }
+  ],
+  "updated_at": "2026-08-16T06:36:16Z"
+}

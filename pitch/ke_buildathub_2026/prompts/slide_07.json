@@ -1,0 +1,42 @@
+{
+  "slide": 7,
+  "title": "Kề is coordination, not another health dashboard.",
+  "prompt": "# Codex PPT Slide Image Prompt\n\n## Canvas\n{\n  \"type\": \"16:9 full-slide PowerPoint image\",\n  \"language\": \"English\",\n  \"slide_number\": 7,\n  \"render_slide_number\": false\n}\n\n## Deck Goal\nWin a seven-minute Build@HUB hackathon pitch by showing a real elder-technology problem, Kề's safe two-sided product, an honest business model, and a working demo.\n\n## Required Background\n{\n  \"deck_context\": {\n    \"source_summary\": \"Kề is a Vietnamese voice-first task assistant that lets an older adult speak a goal, turns it into durable task state, asks only for missing information, applies a deterministic safety gate, and reports truthful preparation, handoff, waiting, and completion states to the family without exposing private transcripts.\",\n    \"core_claim\": \"Kề gives older adults more independence while keeping sensitive actions under the right human confirmation.\",\n    \"canonical_terms\": [\n      \"Kề\",\n      \"older adult\",\n      \"family\",\n      \"confirmation gate\",\n      \"coordination, not diagnosis\"\n    ],\n    \"evidence_limits\": \"Eight discovery interviews are directional, not representative. Benchmarks use synthetic or text/TTS inputs. There are no customers, revenue, clinical-effectiveness claims, or production provider integrations yet.\"\n  }\n}\n\n## Global Style\n{\n  \"name\": \"Kề product-native professional\",\n  \"visual_direction\": \"calm premium Vietnamese health-tech pitch, unmistakably derived from Kề's shipped interface, clean evidence-led editorial layouts with one memorable visual decision per slide\",\n  \"color_palette\": \"warm white and pale mint backgrounds, deep forest green, black ink, restrained coral for risk or emphasis, light gray-green dividers\",\n  \"typography\": \"Be Vietnam Pro-like geometric sans serif, oversized bold titles, concise left-aligned English copy, strong auditorium readability\",\n  \"texture_and_finish\": \"flat modern product UI, rounded cards, fine dark-green rules, soft shadows, real photography or crisp diagrams; no generic blue-purple AI aesthetic\",\n  \"deck_consistency\": \"match Slide 3 palette, typography mood, density, icon language, and polished whitespace while changing composition for each semantic role\"\n}\n\n## Input Images\n\n- Image 1: C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png — approved Slide 3 style reference; match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout\n\n\n## Slide\n{\n  \"number\": 7,\n  \"title\": \"Kề is coordination, not another health dashboard.\",\n  \"role\": \"competitive positioning\",\n  \"intent\": \"Make the category and moat obvious in five seconds.\"\n}\n\n## Text\n{\n  \"title\": \"Kề is coordination, not another health dashboard.\",\n  \"key_points\": [\n    \"Family calls / Zalo: trusted but manual\",\n    \"Generic voice assistants: convenient but not elder/family-specific\",\n    \"Reminder apps: useful but narrow and menu-driven\",\n    \"Remote monitoring: informative but surveillance-heavy\",\n    \"Kề: autonomy + family coordination\"\n  ],\n  \"speaker_focus\": null\n}\n\n## Layout\n{\n  \"composition\": \"clean 2×2 map with x-axis Elder autonomy → Caregiver control and y-axis Generic utility → Family coordination; Kề alone in the upper-left autonomy + coordination quadrant\"\n}\n\n## Visual Elements\n{\n  \"main_visual\": \"2x2 competitor positioning map\",\n  \"supporting_elements\": \"small moat ribbon: Local Vietnamese speech + durable state + one bidirectional confirmation gate\"\n}\n\n## Constraints\n[\n  \"Do not claim named competitors lack capabilities without evidence\",\n  \"Use category labels, not company logos\",\n  \"No slide number\"\n]\n\n## Style Reference Rule\nUse Image 1 as the approved sample-slide style reference. Match its palette, typography mood, density, texture, and overall visual identity. Do not copy its exact layout unless this slide's layout explicitly asks for it.\n\n## Input Image Handling Rules\nFor any input image marked as a strict input asset, include it visibly and preserve its content. Do not redraw, replace, relabel, or invent a similar figure. Scale and crop only as needed for composition while keeping the important labels, arrows, data, and relationships recognizable.\n\n## Universal Constraints\n- The final image itself must contain the title and key points.\n- Render Chinese text exactly and legibly; avoid garbled characters.\n- Keep the confirmed deck style consistent while varying layout by slide role.\n- No watermark, unrelated logo, or extra slide number.\n",
+  "out": "slide_07.png",
+  "input_images": [
+    {
+      "path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+      "role": "approved Slide 3 style reference",
+      "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+    }
+  ],
+  "requires_context_images": true,
+  "expected_backend": "built-in image tool",
+  "sample_generation_method": {
+    "backend_used": "built-in image tool",
+    "tool_name": "image_gen",
+    "mode": "generate/edit with local reference images",
+    "prompt_source": "parent-generated approved Slide 3 product proof prompt",
+    "size": "16:9 landscape, built-in default",
+    "quality": "built-in default",
+    "approved_sample_path": "C:\\Users\\ADMIN\\Projects\\BUILD-AT-HUB-26-KE\\pitch\\ke_buildathub_2026\\origin_image\\slide_03.png",
+    "input_context_preparation": "Parent inspected every local strict asset with view_image; workers should use referenced_image_paths when inputs are listed.",
+    "handoff_rule": "Use the built-in image_gen tool only and return a blocker if unavailable."
+  },
+  "generation_contract": {
+    "must_use_selected_image_backend": true,
+    "must_match_sample_generation_method": true,
+    "forbidden_final_image_methods": [
+      "local drawing/rendering scripts",
+      "Pillow-generated slides",
+      "SVG/HTML/CSS/canvas screenshots",
+      "python-pptx/PptxGenJS/native PPT layout screenshots",
+      "manually composited text/image overlays"
+    ],
+    "must_return": [
+      "backend_used",
+      "selected_source",
+      "qa_note"
+    ]
+  }
+}
