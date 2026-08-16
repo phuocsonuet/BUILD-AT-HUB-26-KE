@@ -34,15 +34,15 @@ const execute = (name: string, args: Record<string, unknown>) =>
 
 after(() => rmSync(dataDir, { recursive: true, force: true }));
 
-test("A01 full appointment request selects appointment state and no provider tool", async () => {
+test("A01 full appointment request prepares the sandbox action behind confirmation", async () => {
     await turn("a01", async () => {
         const result = await prepareConversationTurn("Mai chín giờ bác đi khám ở Bạch Mai.", neverClassify);
         assert.equal(result.task?.context.taskType, "appointment");
         assert.equal(result.task?.context.appointmentTime, "09:00");
         assert.equal(result.task?.context.destination, "Bạch Mai");
-        assert.equal(result.task?.status, "waiting_external");
-        assert.deepEqual(toolsForTaskTurn(allTools, result), {});
-        assert.match(result.responseHint ?? "", /chưa đặt hoặc xác nhận lịch/i);
+        assert.equal(result.task?.status, "ready");
+        assert.deepEqual(Object.keys(toolsForTaskTurn(allTools, result)), ["submitClinicSandboxRequest"]);
+        assert.match(result.responseHint ?? "", /đang chờ bác xác nhận/i);
     });
 });
 
@@ -54,7 +54,8 @@ test("A02 missing time asks only for time and reuses the task", async () => {
         const second = await prepareConversationTurn("Lúc chín giờ.", neverClassify);
         assert.equal(second.task?.taskId, first.task?.taskId);
         assert.equal(second.task?.context.destination, "Bạch Mai");
-        assert.equal(second.task?.status, "waiting_external");
+        assert.equal(second.task?.status, "ready");
+        assert.deepEqual(Object.keys(toolsForTaskTurn(allTools, second)), ["submitClinicSandboxRequest"]);
     });
 });
 
@@ -166,7 +167,7 @@ test("A10 ride handoff stays waiting and truthfully says no ride was booked", as
     });
 });
 
-test("B01 confirmed appointment change refreshes the reminder dependency", async () => {
+test("B01 confirmed appointment change refreshes the sandbox request dependency", async () => {
     await turn("b01", async () => {
         const appointment = await prepareConversationTurn("Mai chín giờ bác đi khám ở Bạch Mai.", neverClassify);
         await prepareConversationTurn("Bệnh viện đổi lịch sang hai giờ chiều.", neverClassify);
@@ -174,7 +175,9 @@ test("B01 confirmed appointment change refreshes the reminder dependency", async
         assert.equal(confirmed.task?.taskId, appointment.task?.taskId);
         assert.equal(confirmed.task?.context.appointmentTime, "14:00");
         assert.equal(confirmed.task?.context.reminderTime, "13:00");
-        assert.equal((confirmed.task?.steps[0]?.output as Record<string, unknown>).reminderTime, "13:00");
+        assert.equal(confirmed.task?.status, "ready");
+        assert.equal((confirmed.task?.steps[confirmed.task.currentStep]?.input as Record<string, unknown>).time, "14:00");
+        assert.deepEqual(Object.keys(toolsForTaskTurn(allTools, confirmed)), ["submitClinicSandboxRequest"]);
     });
 });
 

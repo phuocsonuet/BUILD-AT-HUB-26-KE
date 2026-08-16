@@ -94,10 +94,15 @@ test("expired demo household data is purged across collections", async () => {
     const visitor = signedClaims(30, "elder", "e".repeat(64));
     await demo.provisionPublicDemo(visitor.claims);
     const db = await getDb();
+    await db.collection("tasks").insertOne({
+        taskId: "expired-demo-task",
+        household_id: visitor.claims.household_id,
+    });
     await db.collection("demo_households").updateOne(
         { _id: visitor.claims.household_id } as never,
         { $set: { expires_at_ms: Date.now() - 1 } },
     );
     assert.equal(await demo.purgeExpiredPublicDemos(), 1);
     assert.equal(await db.collection("user_profile").countDocuments({ household_id: visitor.claims.household_id }), 0);
+    assert.equal(await db.collection("tasks").countDocuments({ household_id: visitor.claims.household_id }), 0);
 });

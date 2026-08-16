@@ -83,7 +83,7 @@ test("a direct emergency suspends an existing appointment and exposes only the 1
 
             assert.equal(emergency.task?.taskId, appointment.task?.taskId);
             assert.equal(emergency.task?.version, originalVersion);
-            assert.equal(emergency.task?.status, "waiting_external");
+            assert.equal(emergency.task?.status, "ready");
             assert.deepEqual(Object.keys(toolsForTaskTurn(allTools, emergency)), ["prepareEmergencyCall"]);
             assert.match(emergency.responseHint ?? "", /chưa tự gọi hay báo cho người thân/i);
 

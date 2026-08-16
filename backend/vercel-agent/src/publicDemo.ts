@@ -30,6 +30,7 @@ const DEMO_COLLECTIONS = [
     "referral_events",
     "care_cases",
     "care_events",
+    "tasks",
 ] as const;
 
 const ELDERS = [

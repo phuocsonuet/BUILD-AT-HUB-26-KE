@@ -115,6 +115,7 @@ export const ACTION_POLICY: Record<string, ActionPolicy> = {
     requestRide: "ELDER_CONFIRM",
     requestRefill: "ELDER_CONFIRM",
     bookAppointment: "ELDER_CONFIRM",
+    submitClinicSandboxRequest: "ELDER_CONFIRM",
     markBillPaid: "ELDER_CONFIRM",
     prepareTrustedContactCall: "ELDER_CONFIRM",
     prepareLocationShare: "ELDER_CONFIRM",
@@ -317,6 +318,13 @@ const ELDER_CONFIRM_TTL_MS = 15 * 60 * 1000;
 
 export function pendingTtlMs(risk: RiskTier): number {
     return risk === "medium" ? ELDER_CONFIRM_TTL_MS : 0;
+}
+
+export interface PendingActionProjection {
+    actionId: string;
+    toolName: string;
+    summary: Record<string, unknown> | null;
+    expiresAt: string;
 }
 
 /**
@@ -560,6 +568,26 @@ function annotate(description: string, name: string, policy: ActionPolicy): stri
         `agrees, call confirmAction with that actionId. Never say "${name}" has been done before ` +
         `confirmAction returns state "completed".`
     );
+}
+
+/** Redacted confirmation details for the elder-facing state projection. */
+export async function getPendingActionProjection(actionId: string): Promise<PendingActionProjection | null> {
+    const pending = await peekPending(actionId);
+    if (!pending) return null;
+    return {
+        actionId: pending.actionId,
+        toolName: pending.toolName,
+        summary: pending.summary ?? null,
+        expiresAt: pending.expiresAt,
+    };
+}
+
+export async function clearPendingActions(): Promise<void> {
+    const householdId = activeHouseholdId();
+    for (const [actionId, action] of memoryPending) {
+        if (action.household_id === householdId) memoryPending.delete(actionId);
+    }
+    await (await getDb()).collection("pending_actions").deleteMany({ household_id: householdId });
 }
 
 /** Retire an approval whose underlying task assumptions are no longer true. */

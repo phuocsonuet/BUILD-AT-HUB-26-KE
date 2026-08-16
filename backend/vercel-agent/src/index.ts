@@ -10,6 +10,7 @@ import type { PartnerAction } from "./providers/rides.js";
 import { repairTranscript, type TranscriptRepairContext, type TranscriptRepairResult } from "./voiceText.js";
 import { today_vn } from "./time.js";
 import { getDb, usingMongo } from "./db.js";
+import { getScopedDb } from "./scopedDb.js";
 import { ObjectId, type Document, type Filter } from "mongodb";
 import { runTool } from "./toolRunner.js";
 import {
@@ -53,6 +54,10 @@ import {
     TransitionError,
 } from "./agents/index.js";
 import { clinicContactHandoff } from "./providers/clinics.js";
+import { buildDemoProjection, type DemoInterventionProjection } from "./demoProjection.js";
+import { clinicSandboxAdapter } from "./tools/clinicSandbox.js";
+import { cancelTask, failTask, getTask, getTaskByPendingActionId } from "./tasks.js";
+import { clearPendingActions } from "./safety.js";
 import {
     latestUserUtterance,
     modelTaskTurnDecider,
@@ -163,6 +168,12 @@ app.use("/api", async (req, res, next) => {
         next();
         return;
     }
+    // Demo routes meter their own operation type. Skipping the generic write
+    // bucket here avoids charging a text or voice turn twice.
+    if (req.path.startsWith("/demo/")) {
+        next();
+        return;
+    }
     let kind: DemoUsageKind | null = null;
     if (req.method === "POST" && ["/voice-chat", "/chat", "/generate"].includes(req.path)) kind = "conversation";
     else if (req.method === "POST" && req.path === "/tts") kind = "tts";
@@ -230,7 +241,9 @@ app.get("/api/health", async (_req, res) => {
     // Configured is not usable: health stays degraded until the selected model
     // completes a bounded inference request.
     const llmConfiguration = modelConfiguration();
+    const configurationIssues = deploymentConfigurationIssues();
     const checks: Record<string, boolean> = {
+        configuration: configurationIssues.length === 0,
         llm: await probeModelInference(),
         storage: await canReachDb(),
         voice: await canReachVoice(),
@@ -247,6 +260,7 @@ app.get("/api/health", async (_req, res) => {
         checks,
         llm: llmConfiguration,
         authConfigured: authConfigured(),
+        configurationIssues,
         internalToolAuthConfigured: internalToolAuthConfigured(),
         publicDemo: {
             enabled: publicDemoEnabled(),
@@ -264,6 +278,10 @@ app.get("/api/health", async (_req, res) => {
 });
 
 async function canReachDb(): Promise<boolean> {
+    // A successful write to a Vercel filesystem is still not durable. Report
+    // that deployment as unhealthy instead of presenting ephemeral files as a
+    // valid serverless store.
+    if (process.env.VERCEL && !usingMongo()) return false;
     try {
         const db = await getDb();
         await db.command({ ping: 1 });
@@ -470,18 +488,36 @@ app.get("/api/actions/:actionId/status", requireAuth(["elder", "caregiver"]), as
  */
 app.post("/api/elder-actions/:actionId/:decision", requireAuth(["elder"]), async (req, res) => {
     try {
-        const result = await runPendingDecision(String(req.params.actionId), String(req.params.decision), req);
+        const actionId = String(req.params.actionId);
+        const decision = String(req.params.decision);
+        const identity = demoIdentity(req, `elder ${decision} action`);
+        const task = await withRequestContext(identity.userRequest, () => getTaskByPendingActionId(actionId), identity);
+        const result = await runPendingDecision(actionId, decision, req);
+        const resultRecord = result && typeof result === "object" && !Array.isArray(result)
+            ? result as Record<string, unknown>
+            : {};
+        if (task && decision === "cancel") {
+            await withRequestContext(identity.userRequest, () => cancelTask(task.taskId), identity);
+        } else if (task && resultRecord.state === "failed") {
+            const latest = await withRequestContext(identity.userRequest, () => getTask(task.taskId), identity);
+            if (latest && !["completed", "failed", "cancelled"].includes(latest.status)) {
+                await withRequestContext(identity.userRequest, () => failTask(task.taskId, "Confirmation failed, expired, or was rejected."), identity);
+            }
+        }
         const cards = await buildCardsFromToolResults([
             {
                 toolResults: [
                     {
-                        toolName: req.params.decision === "confirm" ? "confirmAction" : "cancelAction",
+                        toolName: decision === "confirm" ? "confirmAction" : "cancelAction",
                         result,
                     },
                 ],
             },
         ], { householdId: householdId(req), audience: req.keSession!.role });
-        res.json({ ...(result as Record<string, unknown>), cards });
+        const state = task
+            ? await withRequestContext(identity.userRequest, () => buildDemoProjection(task.taskId), identity)
+            : await withRequestContext(identity.userRequest, () => buildDemoProjection(), identity);
+        res.json({ ...resultRecord, cards, state });
     } catch (err: any) {
         console.error("Elder decision:", err.message);
         res.status(err.message.includes("decision must") ? 400 : 500).json({ error: err.message });
@@ -806,6 +842,281 @@ app.get("/api/config/medications", async (req, res) => {
     } catch (err: any) {
         console.error("Config medications GET:", err);
         res.status(500).json({ error: err.message });
+    }
+});
+
+const demoIdentity = (req: express.Request, userRequest: string) => ({
+    householdId: householdId(req),
+    role: req.keSession!.role,
+    demo: req.keSession!.demo === true,
+    userRequest,
+});
+
+type DemoTranscriptEvidence = {
+    rawTranscript: string;
+    effectiveTranscript: string;
+    protectedSpanChanges: TranscriptRepairResult["candidates"][number]["protectedSpanChanges"];
+    explicitlyConfirmed: boolean;
+};
+
+async function validateDemoTranscript(
+    req: express.Request,
+    res: express.Response,
+    utterance: string,
+): Promise<DemoTranscriptEvidence | null | false> {
+    if (typeof req.body?.rawTranscript !== "string") return null;
+
+    const rawTranscript = req.body.rawTranscript.trim();
+    if (!rawTranscript) {
+        res.status(400).json({ error: "invalid_transcript", message: "Bản ghi lời nói đang trống." });
+        return false;
+    }
+
+    const repair = repairTranscript(rawTranscript, await loadTranscriptRepairContext(householdId(req)));
+    const effectiveTranscript = repair.repairedTranscript.trim();
+    if (utterance !== effectiveTranscript) {
+        res.status(400).json({
+            error: "invalid_transcript_candidate",
+            message: "Nội dung gửi đi không khớp với bản sửa do máy chủ tạo.",
+        });
+        return false;
+    }
+    const explicitlyConfirmed = req.body?.repairConfirmed === true;
+    if (repair.status === "confirmation_required" && !explicitlyConfirmed) {
+        res.status(409).json({
+            error: "transcript_confirmation_required",
+            message: "Kề cần bác xác nhận nội dung đã nghe trước khi tiếp tục.",
+            repair,
+        });
+        return false;
+    }
+    return {
+        rawTranscript,
+        effectiveTranscript,
+        protectedSpanChanges: repair.candidates[0]?.protectedSpanChanges ?? [],
+        explicitlyConfirmed: explicitlyConfirmed || repair.status !== "confirmation_required",
+    };
+}
+
+function deploymentConfigurationIssues(): string[] {
+    const issues: string[] = [];
+    const onVercel = Boolean(process.env.VERCEL);
+    const analyticsUrl = process.env.ANALYTICS_URL?.trim();
+
+    if (!authConfigured()) issues.push("session_auth_not_configured");
+    if (publicDemoEnabled() && process.env.DEMO_MODE === "false") issues.push("public_demo_requires_demo_mode");
+    if (onVercel && !usingMongo()) issues.push("vercel_requires_mongodb");
+    if (onVercel && (!analyticsUrl || !analyticsUrl.startsWith("https://"))) {
+        issues.push("vercel_requires_https_analytics_url");
+    }
+    const validHttpsOrigin = (origin: string) => {
+        try {
+            const url = new URL(origin);
+            return url.protocol === "https:" && url.origin === origin;
+        } catch {
+            return false;
+        }
+    };
+    if (allowedOrigins.includes("*") || (onVercel && allowedOrigins.some((origin) => !validHttpsOrigin(origin)))) {
+        issues.push("invalid_allowed_origins");
+    }
+    return issues;
+}
+
+async function allowDemoUsage(req: express.Request, res: express.Response, kind: DemoUsageKind): Promise<boolean> {
+    try {
+        await consumePublicDemoUsage(req.keSession!, kind);
+        return true;
+    } catch (error) {
+        if (error instanceof PublicDemoError) {
+            res.set("Retry-After", "3600").status(error.statusCode).json({ error: error.code, message: error.message });
+            return false;
+        }
+        res.status(503).json({ error: "demo_quota_unavailable" });
+        return false;
+    }
+}
+
+app.get("/api/demo/state", requireAuth(["elder"]), async (req, res) => {
+    try {
+        const state = await withRequestContext("read demo state", () => buildDemoProjection(), demoIdentity(req, "read demo state"));
+        res.set("Cache-Control", "no-store").json(state);
+    } catch {
+        res.status(500).json({ error: "demo_state_unavailable", message: "Trạng thái kỹ thuật chưa sẵn sàng." });
+    }
+});
+
+app.post("/api/demo/voice/transcribe", requireAuth(["elder"]), upload.single("audio"), async (req, res) => {
+    if (!req.file) {
+        res.status(400).json({ error: "audio_required", message: "Kề chưa nhận được đoạn ghi âm." });
+        return;
+    }
+    if (!await allowDemoUsage(req, res, "tts")) return;
+    try {
+        const stt = await transcribeAudio(
+            req.file.buffer,
+            req.file.originalname || "speech.wav",
+            sessionTokenFrom(req),
+        );
+        const rawTranscript = stt.text.trim();
+        if (!rawTranscript) {
+            res.status(422).json({ error: "speech_not_detected", message: "Kề chưa nghe rõ. Bác có thể thử lại hoặc nhập bằng chữ." });
+            return;
+        }
+        const repair = repairTranscript(rawTranscript, await loadTranscriptRepairContext(householdId(req)));
+        res.set("Cache-Control", "no-store").json({
+            rawTranscript,
+            repairedTranscript: repair.repairedTranscript,
+            repair,
+            audioQuality: { durationSec: stt.durationSec, rms: stt.rms },
+        });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const consentRequired = /consent|403/i.test(message);
+        console.error("Demo STT failed safely:", message || "unknown error");
+        res.status(consentRequired ? 403 : 503).json({
+            error: consentRequired ? "voice_consent_required" : "stt_unavailable",
+            message: consentRequired
+                ? "Kề cần bác đồng ý xử lý giọng nói trước khi mở microphone."
+                : "Dịch vụ nhận dạng giọng nói chưa sẵn sàng. Bác vẫn có thể nhập bằng chữ.",
+        });
+    }
+});
+
+app.post("/api/demo/text-turn", requireAuth(["elder"]), async (req, res) => {
+    const utterance = typeof req.body?.utterance === "string" ? req.body.utterance.trim() : "";
+    if (!utterance || utterance.length > 1200) {
+        res.status(400).json({ error: "invalid_utterance", message: "Nội dung phải có từ 1 đến 1.200 ký tự." });
+        return;
+    }
+    try {
+        const transcriptEvidence = await validateDemoTranscript(req, res, utterance);
+        if (transcriptEvidence === false) return;
+        if (!await allowDemoUsage(req, res, "conversation")) return;
+        const identity = { ...demoIdentity(req, utterance), transcriptEvidence: transcriptEvidence ?? undefined };
+        const turn = await withRequestContext(utterance, () => prepareConversationTurn(
+            utterance,
+            (input) => modelTaskTurnDecider(getModel())(input),
+        ), identity);
+        let task = turn.task;
+        const executableTools = tools as unknown as Record<string, { execute?: (args: unknown, options?: unknown) => PromiseLike<unknown> }>;
+        let intervention: DemoInterventionProjection | null = turn.intervention ? { ...turn.intervention, action: null } : null;
+
+        if (turn.intervention?.kind === "emergency_handoff" && turn.allowedTools?.includes("prepareEmergencyCall")) {
+            const execute = executableTools.prepareEmergencyCall?.execute;
+            if (!execute) throw new Error("Emergency handoff tool is unavailable.");
+            const result = await withRequestContext(utterance, async () => execute({}), identity);
+            const resultRecord = result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : {};
+            const action = sanitizeHandoffActions(resultRecord.actions, "elder")[0];
+            if (action && resultRecord.callStarted === false) {
+                intervention = { ...turn.intervention, action: { ...action, state: "handed_off", callStarted: false } };
+            }
+        }
+
+        const demoToolName = turn.allowedTools?.find((name) => [
+            "submitClinicSandboxRequest",
+            "prepareNavigation",
+            "prepareTrustedContactCall",
+            "prepareLocationShare",
+        ].includes(name));
+        if (task?.status === "ready" && demoToolName) {
+            const execute = executableTools[demoToolName]?.execute;
+            if (!execute) throw new Error("The selected demo tool is unavailable.");
+            const stepInput = task.steps[task.currentStep]?.input ?? {};
+            const args = demoToolName === "submitClinicSandboxRequest" ? {
+                taskId: task.taskId,
+                appointmentDate: task.context.appointmentDate,
+                appointmentTime: task.context.appointmentTime,
+                destination: task.context.destination,
+            } : stepInput;
+            const result = await withRequestContext(utterance, async () => execute(args), identity);
+            task = await withRequestContext(utterance, () => recordTaskToolResults(task!.taskId, [
+                { toolName: demoToolName, result },
+            ]), identity);
+        }
+        const state = await withRequestContext(utterance, () => buildDemoProjection(task?.taskId, intervention), identity);
+        const response = turn.responseHint ?? task?.clarification ?? "Kề chưa xác định được bước tiếp theo.";
+        res.set("Cache-Control", "no-store").json({ response, state });
+    } catch (error) {
+        console.error("Demo text turn failed safely:", error instanceof Error ? error.message : "unknown error");
+        res.status(500).json({
+            error: "agent_error",
+            message: error instanceof Error && error.message.includes("timed out")
+                ? "Yêu cầu đã hết thời gian chờ. Chưa có việc nào được xác nhận hoàn tất."
+                : "Kề chưa xử lý được yêu cầu này. Chưa có việc nào được xác nhận hoàn tất.",
+        });
+    }
+});
+
+function expectedTaskVersion(req: express.Request): number | null {
+    const raw = req.get("If-Match")?.replace(/^(?:W\/)?\"|\"$/g, "");
+    if (!raw || !/^\d+$/.test(raw)) return null;
+    return Number(raw);
+}
+
+async function requireCurrentDemoTask(req: express.Request, res: express.Response) {
+    const task = await getTask(String(req.params.taskId));
+    if (!task) {
+        res.status(404).json({ error: "task_not_found" });
+        return null;
+    }
+    const expected = expectedTaskVersion(req);
+    if (expected === null) {
+        res.status(428).json({ error: "task_version_required" });
+        return null;
+    }
+    if (expected !== task.version) {
+        res.status(409).json({ error: "stale_state", state: await buildDemoProjection(task.taskId) });
+        return null;
+    }
+    return task;
+}
+
+app.post("/api/demo/tasks/:taskId/execute", requireAuth(["elder"]), async (req, res) => {
+    if (!await allowDemoUsage(req, res, "write")) return;
+    try {
+        const identity = demoIdentity(req, "execute confirmed clinic sandbox request");
+        const result = await withRequestContext(identity.userRequest, async () => {
+            const task = await requireCurrentDemoTask(req, res);
+            return task ? clinicSandboxAdapter.execute(task.taskId) : null;
+        }, identity);
+        if (!result) return;
+        res.set("Cache-Control", "no-store").json({ result: result.result, state: await withRequestContext(identity.userRequest, () => buildDemoProjection(result.task.taskId), identity) });
+    } catch {
+        res.status(500).json({ error: "provider_error", message: "Phòng khám mô phỏng không thực hiện được yêu cầu." });
+    }
+});
+
+app.post("/api/demo/tasks/:taskId/observe", requireAuth(["elder"]), async (req, res) => {
+    if (!await allowDemoUsage(req, res, "write")) return;
+    try {
+        const identity = demoIdentity(req, "observe clinic sandbox request");
+        const result = await withRequestContext(identity.userRequest, async () => {
+            const task = await requireCurrentDemoTask(req, res);
+            return task ? clinicSandboxAdapter.resume(task.taskId) : null;
+        }, identity);
+        if (!result) return;
+        res.set("Cache-Control", "no-store").json({ result: result.result, state: await withRequestContext(identity.userRequest, () => buildDemoProjection(result.task.taskId), identity) });
+    } catch {
+        res.status(500).json({ error: "provider_observation_error", message: "Chưa đọc được bằng chứng từ phòng khám mô phỏng." });
+    }
+});
+
+app.post("/api/demo/reset", requireAuth(["elder"]), async (req, res) => {
+    if (!await allowDemoUsage(req, res, "write")) return;
+    try {
+        const identity = demoIdentity(req, "reset public demo");
+        await withRequestContext(identity.userRequest, async () => {
+            await clearPendingActions();
+            const db = await getScopedDb();
+            await Promise.all([
+                db.collection("tasks").deleteMany({}),
+                db.collection("action_log").deleteMany({}),
+            ]);
+        }, identity);
+        res.status(204).end();
+    } catch {
+        res.status(500).json({ error: "reset_failed" });
     }
 });
 

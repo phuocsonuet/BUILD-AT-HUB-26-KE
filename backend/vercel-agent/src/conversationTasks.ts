@@ -17,10 +17,12 @@ import {
     executeTask,
     failTask,
     getActiveTask,
+    getLatestTask,
     getTask,
     invalidateTask,
     readyTask,
     recordExternalHandoff,
+    replacePendingTaskStep,
     refreshWaitingTaskStep,
     removeTaskContext,
     updateTaskContext,
@@ -90,6 +92,12 @@ export interface PreparedConversationTurn {
     taskPrompt: string;
     allowedTools?: string[];
     responseHint?: string;
+    intervention?: {
+        kind: "scam_block" | "emergency_handoff";
+        classification: "BLOCK_OR_ESCALATE" | "HUMAN_OR_EXTERNAL_ESCALATION";
+        reason: string;
+        blocksOrdinaryTools: boolean;
+    };
 }
 
 export async function prepareConversationTurn(
@@ -97,9 +105,10 @@ export async function prepareConversationTurn(
     decide: TaskTurnDecider,
 ): Promise<PreparedConversationTurn> {
     const active = await getActiveTask();
+    const recent = active ?? await getLatestTask();
     const emergencyPlan = planEmergencyTurn(utterance, active);
     const credentialPlan = emergencyPlan ? null : planCredentialSafetyTurn(utterance, active);
-    const appointmentPlan = emergencyPlan || credentialPlan ? null : await planAppointmentTurn(utterance, active);
+    const appointmentPlan = emergencyPlan || credentialPlan ? null : await planAppointmentTurn(utterance, recent);
     const taskPlan = emergencyPlan ?? credentialPlan ?? appointmentPlan ?? await planLocationRecoveryTurn(utterance, active);
     const decision = taskTurnDecisionSchema.parse(
         taskPlan?.decision ?? await decide({ utterance, activeTask: active }),
@@ -130,6 +139,9 @@ export async function prepareConversationTurn(
         );
         if (task?.taskId === invalidated.taskId) task = invalidated;
     }
+    if (task && appointmentPlan?.cancelTarget) {
+        task = await cancelTask(task.taskId);
+    }
     const duplicate = active && decision.kind === "create" && sameGoal(decision.goal, active.goal);
 
     if (decision.kind === "create" && !duplicate) {
@@ -146,10 +158,20 @@ export async function prepareConversationTurn(
             goal: decision.goal,
             context: decision.confirmedContext,
             steps: decision.nextStep ? [decision.nextStep] : [],
+            ...(appointmentPlan?.successorOf ? {
+                revision: appointmentPlan.successorOf.revision + 1,
+                supersedesTaskId: appointmentPlan.successorOf.taskId,
+                invalidatedStepIds: appointmentPlan.successorOf.steps.map((step) => step.stepId),
+                preservedContextKeys: ["taskType", "appointmentDate", "appointmentDateText", "destination", "specialty"],
+            } : {}),
         });
-    } else if ((decision.kind === "continue" || duplicate) && task) {
+    } else if ((decision.kind === "continue" || duplicate) && task && !appointmentPlan?.cancelTarget) {
         task = await updateTaskContext(task.taskId, decision.confirmedContext);
-        if (decision.nextStep) task = await ensureTaskStep(task.taskId, decision.nextStep);
+        if (decision.nextStep) {
+            task = appointmentPlan?.replacePendingStep
+                ? await replacePendingTaskStep(task.taskId, decision.nextStep)
+                : await ensureTaskStep(task.taskId, decision.nextStep);
+        }
     }
 
     if (task && task.status !== "waiting_external" && !["executing", "completed", "failed", "cancelled"].includes(task.status)) {
@@ -174,6 +196,17 @@ export async function prepareConversationTurn(
     }
 
     const responseHint = taskPlan?.responseHint;
+    const intervention = emergencyPlan ? {
+        kind: "emergency_handoff" as const,
+        classification: "HUMAN_OR_EXTERNAL_ESCALATION" as const,
+        reason: emergencyPlan.emergencySafety.reason ?? emergencyPlan.emergencySafety.kind,
+        blocksOrdinaryTools: emergencyPlan.emergencySafety.blocksOrdinaryTools,
+    } : credentialPlan?.credentialSafety.blocksTools ? {
+        kind: "scam_block" as const,
+        classification: "BLOCK_OR_ESCALATE" as const,
+        reason: credentialPlan.credentialSafety.kind,
+        blocksOrdinaryTools: true,
+    } : undefined;
     return {
         task,
         decision,
@@ -181,6 +214,7 @@ export async function prepareConversationTurn(
             + (responseHint ? `\nFor this turn, follow this response guidance exactly: ${responseHint}` : ""),
         allowedTools: taskPlan?.allowedTools,
         responseHint,
+        intervention,
     };
 }
 

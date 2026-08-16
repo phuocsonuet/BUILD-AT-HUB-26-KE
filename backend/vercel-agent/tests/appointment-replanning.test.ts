@@ -54,18 +54,14 @@ test("a confirmed time change refreshes the reminder and invalidates prepared tr
         assert.equal(confirmed.task?.context.appointmentTime, "14:00");
         assert.equal(confirmed.task?.context.reminderTime, "13:00");
         assert.equal(confirmed.task?.context.pendingAppointmentTime, undefined);
-        assert.equal(confirmed.task?.steps[0]?.status, "waiting_external");
-        assert.deepEqual(confirmed.task?.steps[0]?.input, {
+        assert.equal(confirmed.task?.steps[0]?.status, "stale");
+        assert.equal(confirmed.task?.steps[1]?.status, "pending");
+        assert.deepEqual(confirmed.task?.steps[1]?.input, {
             date: confirmed.task?.context.appointmentDate,
             time: "14:00",
             destination: "Bạch Mai",
         });
-        assert.equal(
-            (confirmed.task?.steps[0]?.output as Record<string, unknown>).reminderTime,
-            "13:00",
-        );
-        assert.match(confirmed.responseHint ?? "", /chuẩn bị xe theo giờ cũ đã hết hiệu lực/i);
-        assert.match(confirmed.responseHint ?? "", /chuẩn bị lại xe/i);
+        assert.match(confirmed.responseHint ?? "", /chuẩn bị yêu cầu mới.*đang chờ bác xác nhận/i);
 
         const staleRide = await getTask(ride.task!.taskId);
         assert.equal(staleRide?.status, "understanding");

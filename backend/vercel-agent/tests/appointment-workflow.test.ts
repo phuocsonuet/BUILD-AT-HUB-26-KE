@@ -39,14 +39,13 @@ test("A/D: a complete relative-date appointment is parsed and durably prepared",
 
     await turn("appointment-complete", async () => {
         const result = await prepareConversationTurn("Mai chín giờ bác đi khám ở Bạch Mai.", neverClassify);
-        assert.equal(result.task?.status, "waiting_external");
-        assert.equal(result.task?.waitReason, "scheduled_appointment");
+        assert.equal(result.task?.status, "ready");
         assert.equal(result.task?.context.destination, "Bạch Mai");
         assert.equal(result.task?.context.appointmentTime, "09:00");
         assert.equal(result.task?.context.appointmentStatus, "user_reported_not_provider_confirmed");
-        assert.equal(result.task?.steps[0]?.status, "waiting_external");
-        assert.deepEqual(toolsForTaskTurn({ requestRide: {}, bookAppointment: {} }, result), {});
-        assert.match(result.responseHint ?? "", /chưa đặt hoặc xác nhận lịch/i);
+        assert.equal(result.task?.steps[0]?.status, "pending");
+        assert.deepEqual(Object.keys(toolsForTaskTurn(allTools, result)), ["submitClinicSandboxRequest"]);
+        assert.match(result.responseHint ?? "", /đang chờ bác xác nhận/i);
     });
 });
 
@@ -60,7 +59,7 @@ test("B: a missing time asks only for time and continues the same task", async (
         assert.equal(second.task?.taskId, first.task?.taskId);
         assert.equal(second.task?.context.destination, "Bạch Mai");
         assert.equal(second.task?.context.appointmentTime, "09:00");
-        assert.equal(second.task?.status, "waiting_external");
+        assert.equal(second.task?.status, "ready");
         assert.equal((await (await getScopedDb()).collection("tasks").find().toArray()).length, 1);
     });
 });
@@ -74,7 +73,7 @@ test("C: a missing destination asks only for the place and reuses date/time", as
         assert.equal(second.task?.taskId, first.task?.taskId);
         assert.equal(second.task?.context.appointmentTime, "09:00");
         assert.equal(second.task?.context.destination, "Bạch Mai");
-        assert.equal(second.task?.status, "waiting_external");
+        assert.equal(second.task?.status, "ready");
     });
 });
 
@@ -84,7 +83,7 @@ test("E: a later time question answers from the existing task without recreating
         const answer = await prepareConversationTurn("Ngày mai bác đi khám lúc mấy giờ?", neverClassify);
 
         assert.equal(answer.task?.taskId, first.task?.taskId);
-        assert.equal(answer.task?.status, "waiting_external");
+        assert.equal(answer.task?.status, "ready");
         assert.match(answer.responseHint ?? "", /chín giờ sáng/);
         assert.equal((await (await getScopedDb()).collection("tasks").find().toArray()).length, 1);
     });

@@ -1,0 +1,170 @@
+{
+  "deck_name": "ke_buildathub_2026",
+  "language": "English",
+  "goal": "Win a seven-minute Build@HUB hackathon pitch by showing a real elder-technology problem, Kề's safe two-sided product, an honest business model, and a working demo.",
+  "deck_context": {
+    "source_summary": "Kề is a Vietnamese voice-first task assistant that lets an older adult speak a goal, turns it into durable task state, asks only for missing information, applies a deterministic safety gate, and reports truthful preparation, handoff, waiting, and completion states to the family without exposing private transcripts.",
+    "core_claim": "Kề gives older adults more independence while keeping sensitive actions under the right human confirmation.",
+    "canonical_terms": ["Kề", "older adult", "family", "confirmation gate", "coordination, not diagnosis"],
+    "evidence_limits": "Eight discovery interviews are directional, not representative. Benchmarks use synthetic or text/TTS inputs. There are no customers, revenue, clinical-effectiveness claims, or production provider integrations yet."
+  },
+  "selected_image_backend": "built-in image tool",
+  "max_concurrent_slides": 3,
+  "sample_generation_method": {
+    "backend_used": "built-in image tool",
+    "tool_name": "image_gen",
+    "mode": "generate/edit with local reference images",
+    "prompt_source": "parent-generated approved Slide 3 product proof prompt",
+    "size": "16:9 landscape, built-in default",
+    "quality": "built-in default",
+    "approved_sample_path": "origin_image/slide_03.png",
+    "input_context_preparation": "Parent inspected every local strict asset with view_image; workers should use referenced_image_paths when inputs are listed.",
+    "handoff_rule": "Use the built-in image_gen tool only and return a blocker if unavailable."
+  },
+  "style": {
+    "name": "Kề product-native professional",
+    "visual_direction": "calm premium Vietnamese health-tech pitch, unmistakably derived from Kề's shipped interface, clean evidence-led editorial layouts with one memorable visual decision per slide",
+    "color_palette": "warm white and pale mint backgrounds, deep forest green, black ink, restrained coral for risk or emphasis, light gray-green dividers",
+    "typography": "Be Vietnam Pro-like geometric sans serif, oversized bold titles, concise left-aligned English copy, strong auditorium readability",
+    "texture_and_finish": "flat modern product UI, rounded cards, fine dark-green rules, soft shadows, real photography or crisp diagrams; no generic blue-purple AI aesthetic",
+    "deck_consistency": "match Slide 3 palette, typography mood, density, icon language, and polished whitespace while changing composition for each semantic role"
+  },
+  "approved_style_reference": {
+    "path": "origin_image/slide_03.png",
+    "role": "approved Slide 3 style reference",
+    "fidelity": "match palette, typography mood, spacing, rounded UI framing, and premium finish only; do not copy its layout"
+  },
+  "slides": [
+    {
+      "number": 1,
+      "title": "Kề",
+      "role": "cover",
+      "intent": "Open with the brand and a sharp two-sided promise.",
+      "key_points": ["Stay independent. Stay close.", "The elder speaks. Kề coordinates. The right human confirms."],
+      "required_images": [{"path": "../../frontend/public/images/landing/ke-listens-hero.png", "role": "strict input hero photograph", "fidelity": "preserve the woman, phone, table, and natural photography; crop only for composition"}],
+      "layout": {"composition": "large Kề wordmark and promise on the left 42%, supplied hero photo cropped boldly on the right 58%, tiny team line at bottom left"},
+      "visual_elements": {"main_visual": "supplied hero photograph", "supporting_elements": "small microphone mark and a thin confirmation line"},
+      "local_context": {"team_line": "Thế Trường · Phước Sơn · Hoàng Giang | Build@HUB 2026"},
+      "constraints": ["Render Kề with the diacritic exactly", "Keep the cover sparse", "Use exact team line", "No slide number"]
+    },
+    {
+      "number": 2,
+      "title": "She owns a smartphone. She still has to wait for help.",
+      "role": "problem evidence",
+      "intent": "Turn one real interview into a clear, evidence-backed problem.",
+      "key_points": ["A 68-year-old interviewee in Vinh uses Zalo—but needed family to set medication reminders and help share her location.", "8/8 use smartphones + Zalo", "8/8 forget basic operations", "7/8 recently needed help"],
+      "layout": {"composition": "left half is one large anonymized story quote; right half is three oversized evidence numbers stacked with ample whitespace; small n=8 limitation footer"},
+      "visual_elements": {"main_visual": "abstract phone path that becomes tangled taps, then resolves into one microphone button", "supporting_elements": "three evidence numerals and a small interview-source tag"},
+      "local_context": {"source_limit": "Team discovery interviews, n=8 women aged 64–84 in Hà Tĩnh/Vinh; directional, not representative."},
+      "constraints": ["Do not invent a name or photo for the interviewee", "Keep the story readable, not a long paragraph", "Show the limitation footer", "No slide number"]
+    },
+    {
+      "number": 3,
+      "title": "One voice for the elder. One clear list for the family.",
+      "role": "product reveal",
+      "intent": "Approved representative sample slide and visual style reference.",
+      "key_points": ["Speak naturally", "See what needs approval", "Keep private conversations private"],
+      "layout": {"composition": "approved sample already generated"},
+      "sample_approved": true,
+      "use_approved_style_reference": false,
+      "constraints": ["Reuse the existing approved slide image; do not regenerate"]
+    },
+    {
+      "number": 4,
+      "title": "Safety is the workflow, not a warning label.",
+      "role": "architecture",
+      "intent": "Explain the mechanism in one glance without technical clutter.",
+      "key_points": ["Vietnamese voice or text", "Durable task state", "Deterministic safety gate", "Human or sandbox handoff", "Evidence-backed status"],
+      "layout": {"composition": "single left-to-right five-stage pipeline across the center; the safety gate is the largest node; elder and family confirmation paths enter it from above and below"},
+      "visual_elements": {"main_visual": "five-stage workflow with prepare, confirm, handoff, wait, complete state chips", "supporting_elements": "one coral blocked path and one deep-green approved path"},
+      "local_context": {"truth_rule": "Prepared, handed off, waiting, and completed are different states. Family approval never bypasses the same deterministic gate."},
+      "constraints": ["No code or file paths", "Use exact stage labels", "One sentence takeaway: Code—not the model—decides what may happen.", "No slide number"]
+    },
+    {
+      "number": 5,
+      "title": "Start with the families already carrying the care load.",
+      "role": "target market",
+      "intent": "Define the user, payer, and beachhead around one credible market fact.",
+      "key_points": ["12.6M Vietnamese aged 60+ in 2021", "22M projected by 2038", "User: smartphone-using older adult", "Payer: adult child coordinating from afar", "Beachhead: Zalo-connected urban and peri-urban households"],
+      "layout": {"composition": "one huge 12.6M on the left; a clean arrow to 22M; right side shows three concentric target rings for user, payer, and beachhead"},
+      "visual_elements": {"main_visual": "population growth arrow plus target rings", "supporting_elements": "small UNFPA source label"},
+      "local_context": {"source": "UNFPA Vietnam external context; not Kề traction."},
+      "constraints": ["Do not present the full older population as paying customers", "Keep the source label visible", "No slide number"]
+    },
+    {
+      "number": 6,
+      "title": "Trust is the go-to-market channel.",
+      "role": "go-to-market",
+      "intent": "Show a staged acquisition plan that fits how older adults adopt technology.",
+      "key_points": ["1 · Pilot households through caregiver communities and trusted referrals", "2 · Clinics, elder-care centers, pharmacies, community health networks", "3 · Employers and insurers supporting workers with aging parents"],
+      "layout": {"composition": "three-stage widening trust funnel moving left to right, centered on a two-person household node; bottom strip shows the activation loop"},
+      "visual_elements": {"main_visual": "trust funnel with community, clinical, and B2B2C nodes", "supporting_elements": "activation loop: family introduces → elder completes one useful task → truthful status → referral"},
+      "local_context": {"status_note": "All partner categories are targets until signed. Next validation is a consented 14-day household pilot."},
+      "constraints": ["Include the unsigned-partner status note", "Avoid generic megaphone or handshake imagery", "No slide number"]
+    },
+    {
+      "number": 7,
+      "title": "Kề is coordination, not another health dashboard.",
+      "role": "competitive positioning",
+      "intent": "Make the category and moat obvious in five seconds.",
+      "key_points": ["Family calls / Zalo: trusted but manual", "Generic voice assistants: convenient but not elder/family-specific", "Reminder apps: useful but narrow and menu-driven", "Remote monitoring: informative but surveillance-heavy", "Kề: autonomy + family coordination"],
+      "layout": {"composition": "clean 2×2 map with x-axis Elder autonomy → Caregiver control and y-axis Generic utility → Family coordination; Kề alone in the upper-left autonomy + coordination quadrant"},
+      "visual_elements": {"main_visual": "2x2 competitor positioning map", "supporting_elements": "small moat ribbon: Local Vietnamese speech + durable state + one bidirectional confirmation gate"},
+      "constraints": ["Do not claim named competitors lack capabilities without evidence", "Use category labels, not company logos", "No slide number"]
+    },
+    {
+      "number": 8,
+      "title": "A household subscription, with commerce only after consent.",
+      "role": "financial model",
+      "intent": "Present an honest revenue architecture and one transparent scenario.",
+      "key_points": ["Subscription hypothesis: 99k / 199k / 299k VND per month", "Planned: fee only after a family-approved service is completed", "Planned: per-household B2B2C pricing", "Never: selling personal or conversation data", "1,000 households × 159k blended ARPU = 159M VND MRR"],
+      "layout": {"composition": "left side three-tier subscription ladder; right side a large transparent equation; bottom is a short revenue-policy strip with green Planned and coral Never labels"},
+      "visual_elements": {"main_visual": "pricing ladder and large MRR equation", "supporting_elements": "local speech lowers variable cloud cost"},
+      "local_context": {"disclosure": "Illustrative scenario and pricing hypothesis—not traction, revenue, or validated willingness to pay."},
+      "constraints": ["Make the disclosure visible", "Use VND, not dollar symbols", "Do not imply signed partners", "No slide number"]
+    },
+    {
+      "number": 9,
+      "title": "Built by technologists, checked by geriatrics.",
+      "role": "team",
+      "intent": "Show complementary execution capacity and clinical scope review.",
+      "key_points": ["Thế Trường — BSc Data Science, VinUniversity · NLP and evaluation", "Phước Sơn — IT, VNU-UET · full-stack and agent engineering", "Hoàng Giang — incoming BBA student · discovery and business model", "BSCKII Nguyễn Thị Thanh Bình — Vice Head, Neurology & Alzheimer Disease, National Geriatric Hospital · clinical scope and elder-safety review"],
+      "layout": {"composition": "three compact founder columns across the left 68%; one highlighted clinical-advisor panel on the right 32%; no fabricated portraits"},
+      "visual_elements": {"main_visual": "typographic role cards with initials and one proof line each", "supporting_elements": "small bridge line from build → evaluate → validate"},
+      "constraints": ["Render Vietnamese names and diacritics exactly", "Do not generate faces", "Do not include phone numbers", "No slide number"]
+    },
+    {
+      "number": 10,
+      "title": "The prototype is real. The clinical claims are not.",
+      "role": "status and roadmap",
+      "intent": "Build credibility through clear proof and boundaries.",
+      "key_points": ["BUILT: five-scenario demo, local Vietnamese voice, durable state, safety gate, elder + family UI", "EVIDENCE: 8 interviews; 32/32 synthetic benchmark cases correct after routing guidance", "NOT CLAIMED: customers, revenue, clinical effectiveness, real provider execution", "NEXT 90 DAYS: elder voice sessions, 14-day household pilot, pricing tests, one partner letter of interest"],
+      "layout": {"composition": "three vertical lanes Built / Evidence / Next with a strong horizontal boundary labeled Product proof ≠ clinical proof; bottom-right shows a 90-day arrow"},
+      "visual_elements": {"main_visual": "built-evidence-next roadmap", "supporting_elements": "coral not-claimed boundary card"},
+      "local_context": {"benchmark_limit": "Benchmark inputs are synthetic/text/TTS, not a real Vietnamese elder speech corpus."},
+      "constraints": ["Keep all limitations visible", "Do not say clinically validated", "No slide number"]
+    },
+    {
+      "number": 11,
+      "title": "Live demo: one request, five moments of truth.",
+      "role": "technical demo",
+      "intent": "Hold the screen while the presenter switches to the live product and narrates the path.",
+      "key_points": ["1 Capture the goal", "2 Ask only what is missing", "3 Confirm meaningful details", "4 Hand off honestly", "5 Show evidence-backed status"],
+      "layout": {"composition": "huge LIVE DEMO label on left; five compact numbered states flow across the lower half; right contains a stylized microphone-to-checkmark product motif, not a fake UI screenshot"},
+      "visual_elements": {"main_visual": "one spoken request traveling through five states", "supporting_elements": "request bubble: Kề ơi, đặt lịch khám cho bà tuần sau."},
+      "local_context": {"backup": "Backup Q&A scenarios: change the plan, lost outside, suspicious request, emergency/115 boundary."},
+      "constraints": ["Render the Vietnamese request exactly", "Keep this as a clean transition slide", "No QR code", "No slide number"]
+    },
+    {
+      "number": 12,
+      "title": "Let older adults ask for help without giving up control.",
+      "role": "closing",
+      "intent": "Echo the opening and make three concrete asks.",
+      "key_points": ["20–30 pilot households", "One trusted distribution partner", "Support for a consented 14-day pilot", "Kề — close beside, never taking over."],
+      "required_images": [{"path": "../../frontend/public/images/landing/ke-listens-hero.png", "role": "strict input hero photograph, alternate crop", "fidelity": "preserve the woman, phone, table, and natural photography"}],
+      "layout": {"composition": "supplied photo fills left 48% with a soft mint overlay edge; closing headline and three asks on the right; final line large at bottom right"},
+      "visual_elements": {"main_visual": "return to the opening photograph", "supporting_elements": "three thin ask lines and a subtle microphone mark"},
+      "constraints": ["Keep the close emotional and sparse", "Render Kề exactly", "No slide number"]
+    }
+  ]
+}

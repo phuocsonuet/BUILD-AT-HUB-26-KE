@@ -22,6 +22,9 @@ export interface AppointmentTurnPlan {
         context: Record<string, string>;
     };
     waitForAppointment?: boolean;
+    successorOf?: Task;
+    cancelTarget?: boolean;
+    replacePendingStep?: boolean;
     responseHint?: string;
 }
 
@@ -71,6 +74,8 @@ function appointmentSlots(utterance: string, now: Date): Record<string, string> 
 
     const destination = utterance.match(/(?:ở|tại|đến)\s+([^,.!?]+)(?:[,.!?]|$)/iu)?.[1]?.trim();
     if (destination && !/^(đâu|nào)$/iu.test(destination)) slots.destination = destination;
+    const specialty = utterance.match(/khám\s+([^,.!?]+?)\s+(?:ở|tại|đến)\s/iu)?.[1]?.trim();
+    if (specialty && !/^(ở|tại|đến)$/iu.test(specialty)) slots.specialty = specialty;
     return slots;
 }
 
@@ -160,6 +165,7 @@ export async function planAppointmentTurn(
                 allowedTools: [],
                 targetTask: appointment,
                 removeContextKeys: cleanup,
+                ...(appointment.supersedesTaskId ? { cancelTarget: true } : {}),
                 responseHint: `Kề giữ nguyên lịch khám lúc ${spokenTime(context.appointmentTime)} ạ.`,
             };
         }
@@ -172,13 +178,23 @@ export async function planAppointmentTurn(
         const transportActionId = typeof appointment.context.pendingTransportActionId === "string"
             ? appointment.context.pendingTransportActionId
             : undefined;
+        const successor = Boolean(appointment.supersedesTaskId);
+        const preparesSandbox = successor || appointment.status !== "waiting_external";
         return {
-            decision: { kind: "continue", confirmedContext: {} },
-            allowedTools: [],
+            decision: {
+                kind: "continue",
+                confirmedContext: {},
+                ...(preparesSandbox ? { nextStep: {
+                    name: "Gửi yêu cầu tới phòng khám mô phỏng",
+                    input: { date: updated.appointmentDate, time: pendingTime, destination: updated.destination },
+                } } : {}),
+            },
+            allowedTools: preparesSandbox ? ["submitClinicSandboxRequest"] : [],
             targetTask: appointment,
+            ...(preparesSandbox && !successor ? { replacePendingStep: true } : {}),
             contextPatch: { appointmentTime: pendingTime, ...reminder },
             removeContextKeys: cleanup,
-            refreshWait: {
+            ...(!preparesSandbox ? { refreshWait: {
                 input: {
                     date: updated.appointmentDate,
                     time: pendingTime,
@@ -191,7 +207,7 @@ export async function planAppointmentTurn(
                     reminderDate: reminder.reminderDate,
                     reminderTime: reminder.reminderTime,
                 },
-            },
+            } } : {}),
             ...(transportTaskId ? {
                 invalidate: {
                     taskId: transportTaskId,
@@ -203,7 +219,9 @@ export async function planAppointmentTurn(
                     },
                 },
             } : {}),
-            responseHint: transportTaskId
+            responseHint: preparesSandbox
+                ? `Kề đã giữ nguyên nơi khám và ngày khám, đổi giờ sang ${spokenTime(pendingTime)}. Kề đã chuẩn bị yêu cầu mới cho phòng khám mô phỏng và đang chờ bác xác nhận.`
+                : transportTaskId
                 ? `Kề đã đổi giờ khám sang ${spokenTime(pendingTime)} và cập nhật nhắc lịch. Phần chuẩn bị xe theo giờ cũ đã hết hiệu lực. Bác có muốn Kề chuẩn bị lại xe không ạ?`
                 : `Kề đã đổi giờ khám sang ${spokenTime(pendingTime)} và cập nhật nhắc lịch ạ.`,
         };
@@ -211,9 +229,27 @@ export async function planAppointmentTurn(
 
     const proposed = appointmentSlots(utterance, now);
     const proposesTimeChange = appointment && proposed.appointmentTime
-        && /\b(doi lich|doi gio|chuyen lich)\b/.test(normalized);
+        && (/\b(doi lich|doi gio|chuyen lich|tot hon)\b/.test(normalized) || appointment.status === "completed");
     if (appointment && proposesTimeChange && proposed.appointmentTime !== appointment.context.appointmentTime) {
         const currentTime = String(appointment.context.appointmentTime);
+        if (appointment.status === "completed") {
+            const preserved = stringContext(appointment.context);
+            return {
+                decision: {
+                    kind: "create",
+                    goal: appointment.goal,
+                    confirmedContext: {
+                        ...preserved,
+                        pendingAppointmentTime: proposed.appointmentTime,
+                        pendingPreviousAppointmentTime: currentTime,
+                    },
+                    clarificationQuestion: `Bác muốn đổi giờ khám từ ${spokenTime(currentTime)} sang ${spokenTime(proposed.appointmentTime)}, đúng không ạ?`,
+                },
+                allowedTools: [],
+                successorOf: appointment,
+                responseHint: `Bác muốn đổi giờ khám từ ${spokenTime(currentTime)} sang ${spokenTime(proposed.appointmentTime)}, đúng không ạ?`,
+            };
+        }
         const transportTaskId = isRideTask(active) ? active!.taskId : undefined;
         const transportActionId = isRideTask(active) && typeof active!.context.pendingActionId === "string"
             ? active!.context.pendingActionId
@@ -320,17 +356,20 @@ export async function planAppointmentTurn(
     const confirmedContext = { ...parsed, taskType: "appointment", ...(missing ? {} : reminderContext(context)) };
     const decision: Decision = {
         kind: isAppointmentTask(active) ? "continue" : "create",
-        ...(!isAppointmentTask(active) ? { goal: context.destination ? `Đi khám ở ${context.destination}` : "Đi khám" } : {}),
+        ...(!isAppointmentTask(active) ? {
+            goal: context.destination
+                ? `${context.specialty ? `Khám ${context.specialty}` : "Đi khám"} ở ${context.destination}`
+                : context.specialty ? `Khám ${context.specialty}` : "Đi khám",
+        } : {}),
         confirmedContext,
         ...(missing
             ? { clarificationQuestion: missing }
-            : { nextStep: { name: "Chờ đến lịch khám", input: { date: context.appointmentDate, time: context.appointmentTime, destination: context.destination } } }),
+            : { nextStep: { name: "Gửi yêu cầu tới phòng khám mô phỏng", input: { date: context.appointmentDate, time: context.appointmentTime, destination: context.destination } } }),
     };
     return {
         decision,
-        allowedTools: [],
-        waitForAppointment: !missing,
+        allowedTools: missing ? [] : ["submitClinicSandboxRequest"],
         responseHint: missing
-            ?? `Kề đã ghi nhớ: ${appointmentReply(context)} Kề chưa đặt hoặc xác nhận lịch với bệnh viện.`,
+            ?? `Kề đã chuẩn bị yêu cầu cho phòng khám mô phỏng: ${appointmentReply(context)} Kề đang chờ bác xác nhận trước khi gửi.`,
     };
 }

@@ -20,7 +20,7 @@
     "test:evidence": "node --test evidence/tests/*.test.mjs",
     "experiment:falsealarm": "uv run --directory backend python experiments/false_alarm.py",
     "demo": "node scripts/demo.mjs",
-    "demo:local": "node scripts/demo-local.mjs",
+    "demo:local": "node scripts/public-demo-local.mjs --hold",
     "demo:public-local": "node scripts/public-demo-local.mjs",
     "demo:golden": "node scripts/golden-demo.mjs",
     "demo:golden:health": "node scripts/golden-demo.mjs --health",

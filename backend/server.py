@@ -9,6 +9,7 @@ import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
@@ -18,7 +19,7 @@ load_dotenv()
 # step. Swap for a proper path dependency if this ever becomes a real package.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -152,10 +153,34 @@ async def root():
     return {"service": f"{PRODUCT_NAME} analytics", "locale": LOCALE, "demo_mode": DEMO_MODE}
 
 
+def _deployment_configuration_issues() -> list[str]:
+    issues: list[str] = []
+    public_demo = os.environ.get("PUBLIC_DEMO_MODE", "").strip().lower() == "true"
+    secret = os.environ.get("SESSION_SECRET", "").strip()
+    on_render = bool(os.environ.get("RENDER"))
+
+    if len(secret) < 32:
+        issues.append("session_secret_too_short")
+    if public_demo and not DEMO_MODE:
+        issues.append("public_demo_requires_demo_mode")
+    if public_demo and os.environ.get("HOUSEHOLD_ID", "").strip():
+        issues.append("public_demo_must_not_set_household_id")
+    def valid_https_origin(origin: str) -> bool:
+        parsed = urlsplit(origin)
+        return parsed.scheme == "https" and bool(parsed.netloc) and not parsed.path and not parsed.query and not parsed.fragment
+
+    if "*" in _origins or (on_render and any(not valid_https_origin(origin) for origin in _origins)):
+        issues.append("invalid_allowed_origins")
+    return issues
+
+
 @app.get("/health")
-async def health():
+async def health(response: Response):
+    configuration_issues = _deployment_configuration_issues()
+    if configuration_issues:
+        response.status_code = 503
     return {
-        "ok": True,
+        "ok": not configuration_issues,
         "service": "analytics",
         "demo_mode": DEMO_MODE,
         "locale": LOCALE,
@@ -163,6 +188,7 @@ async def health():
         # Surfaced so a deployment cannot quietly be running with protected
         # endpoints disabled without anyone noticing.
         "auth_configured": auth_configured(),
+        "configuration_issues": configuration_issues,
         "elder_pairing_configured": elder_pairing_configured(),
         "pairing_deployment_safe": pairing_deployment_safe(),
         "pairing_state_backend": "single-host-shared-filesystem",

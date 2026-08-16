@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 
-function readPortsFromSidecar() {
+function readPortsFromSidecar(): Record<string, unknown> {
     try {
         const f = path.join(__dirname, "..", "scripts", "_ports.json");
         if (!fs.existsSync(f)) return {};
         const raw = fs.readFileSync(f, "utf8");
-        const obj = JSON.parse(raw);
-        return obj && typeof obj === "object" ? obj : {};
+        const obj: unknown = JSON.parse(raw);
+        return obj && typeof obj === "object" ? (obj as Record<string, unknown>) : {};
     } catch {
         return {};
     }
@@ -16,7 +16,7 @@ function readPortsFromSidecar() {
 
 const sidecarPorts = readPortsFromSidecar();
 
-function portFromEnvOrSidecar(envKey, sideKey, fallback) {
+function portFromEnvOrSidecar(envKey: string, sideKey: string, fallback: number): number {
     const envRaw = Number(process.env[envKey]);
     if (envRaw && Number.isFinite(envRaw) && envRaw > 0 && envRaw < 65536) return envRaw;
     const sRaw = Number(sidecarPorts[sideKey]);
@@ -26,8 +26,27 @@ function portFromEnvOrSidecar(envKey, sideKey, fallback) {
 
 const AGENT_PORT = portFromEnvOrSidecar("AGENT_PORT", "agent", 3001);
 const ANALYTICS_PORT = portFromEnvOrSidecar("ANALYTICS_PORT", "analytics", 8000);
-const AGENT = process.env.AGENT_ORIGIN || `http://localhost:${AGENT_PORT}`;
-const ANALYTICS = process.env.ANALYTICS_ORIGIN || `http://localhost:${ANALYTICS_PORT}`;
+
+function upstreamOrigin(name: "AGENT_ORIGIN" | "ANALYTICS_ORIGIN", fallback: string): string {
+    const configured = process.env[name]?.trim();
+    const value = configured || fallback;
+    let url: URL;
+    try {
+        url = new URL(value);
+    } catch {
+        throw new Error(`${name} must be an absolute http(s) origin.`);
+    }
+    if (!["http:", "https:"].includes(url.protocol) || url.origin !== value.replace(/\/$/, "")) {
+        throw new Error(`${name} must be an origin without a path, query, or fragment.`);
+    }
+    if (process.env.VERCEL && (!configured || url.protocol !== "https:")) {
+        throw new Error(`${name} must be configured with an https:// origin on Vercel.`);
+    }
+    return url.origin;
+}
+
+const AGENT = upstreamOrigin("AGENT_ORIGIN", `http://localhost:${AGENT_PORT}`);
+const ANALYTICS = upstreamOrigin("ANALYTICS_ORIGIN", `http://localhost:${ANALYTICS_PORT}`);
 
 const nextConfig: NextConfig = {
     // This app lives in a monorepo with a lockfile at the root too. Pin the root
@@ -55,6 +74,14 @@ const nextConfig: NextConfig = {
         return [
             { source: "/proxy/agent/:path*", destination: `${AGENT}/:path*` },
             { source: "/proxy/analytics/:path*", destination: `${ANALYTICS}/:path*` },
+        ];
+    },
+    async redirects() {
+        return [
+            { source: "/elder", destination: "/demo", permanent: true },
+            { source: "/caregiver/:path*", destination: "/demo", permanent: true },
+            { source: "/login", destination: "/demo", permanent: true },
+            { source: "/en", destination: "/", permanent: true },
         ];
     },
 };

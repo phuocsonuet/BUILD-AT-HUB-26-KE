@@ -7,20 +7,22 @@
 #
 # Deploy: Render dashboard -> New -> Blueprint -> point at this repo.
 #
-# ponytail: the free plan is 512MB RAM / 0.1 CPU with no persistent disk, so it
-# runs piper (~140MB) rather than VieNeu, and pairing state resets on restart —
-# a consumed code becomes reusable after a redeploy. Move to plan: starter with
-# a disk mounted at /var/ke and set TTS_PROVIDER=vieneu when the demo needs
-# either warm response times or durable single-use pairing.
+# The public preview uses a persistent disk for consent, analytics, and auth
+# state. Piper remains the lighter preview TTS provider; switch to VieNeu only
+# after measuring memory and cold-start behavior on the chosen plan.
 services:
   - type: web
     name: ke-analytics
     runtime: python
-    plan: free
+    plan: starter
     rootDir: backend
     buildCommand: pip install uv && uv sync --frozen
     startCommand: uv run uvicorn server:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    disk:
+      name: ke-data
+      mountPath: /var/ke
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: "3.13"
@@ -30,10 +32,18 @@ services:
         value: "true"
       - key: AUTH_REPLICA_COUNT
         value: "1"
+      - key: XYZ_DATA_DIR
+        value: /var/ke/data
+      - key: PAIRING_STATE_PATH
+        value: /var/ke/pairing_state.json
       # Public web visitors receive signed, isolated fictional households.
       # This does not enable real-world provider actions; DEMO_MODE remains on.
       - key: PUBLIC_DEMO_MODE
         value: "true"
+      - key: DEMO_MODE
+        value: "true"
+      - key: STORE_RAW_AUDIO
+        value: "false"
       # Blank on purpose: the web app proxies this service under its own origin,
       # so the session cookie is first-party and needs no shared parent domain.
       - key: COOKIE_DOMAIN
@@ -43,17 +53,3 @@ services:
         sync: false
       - key: SESSION_SECRET
         sync: false
-      - key: HOUSEHOLD_ID
-        sync: false
-      - key: CAREGIVER_EMAIL
-        sync: false
-      - key: CAREGIVER_PASSWORD_HASH
-        sync: false
-      - key: ELDER_ID
-        sync: false
-      - key: ELDER_PAIRING_CODE
-        sync: false
-      # Keep false for real households. Set true manually only for a private
-      # demo where the same pairing code must be entered more than once.
-      - key: PAIRING_REUSE_FOR_DEMO
-        value: "false"
