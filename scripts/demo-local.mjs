@@ -49,9 +49,9 @@ export function buildDemoEnvironment(base, paths, credentials, passwordHash) {
         STORE_RAW_AUDIO: "false",
         XYZ_AGENT_DATA_DIR: paths.agentData,
         XYZ_DATA_DIR: paths.analyticsData,
-        MODEL_PROFILE: "web-demo",
-        LLM_BASE_URL: "https://ckey.vn/v1",
-        MODEL_ID: "deepseek-v4-flash",
+        MODEL_PROFILE: base.BUILDHUB_DEMO_MODEL_PROFILE?.trim() || "local",
+        LLM_BASE_URL: base.BUILDHUB_DEMO_LLM_BASE_URL?.trim() || "",
+        MODEL_ID: base.BUILDHUB_DEMO_MODEL_ID?.trim() || "",
         ANALYTICS_URL: "http://127.0.0.1:8000",
         AGENT_URL: "http://127.0.0.1:3001",
         ANALYTICS_ORIGIN: "http://127.0.0.1:8000",
@@ -131,14 +131,14 @@ function runNpm(args, env) {
     });
 }
 
-async function waitForService(name, url, timeoutMs = 90_000) {
+async function waitForService(name, url, acceptableStatuses = [200], timeoutMs = 90_000) {
     const deadline = Date.now() + timeoutMs;
     let lastStatus = "unreachable";
     while (Date.now() < deadline) {
         try {
             const response = await fetch(url, { signal: AbortSignal.timeout(3_000) });
             lastStatus = `HTTP ${response.status}`;
-            if (response.ok) return;
+            if (acceptableStatuses.includes(response.status)) return;
         } catch {
             lastStatus = "unreachable";
         }
@@ -150,7 +150,10 @@ async function waitForService(name, url, timeoutMs = 90_000) {
 async function waitForStack() {
     await Promise.all([
         waitForService("analytics", "http://127.0.0.1:8000/health"),
-        waitForService("agent", "http://127.0.0.1:3001/api/health"),
+        // The agent deliberately reports 503 when its optional LLM is offline.
+        // The demo runner handles that state explicitly and still verifies the
+        // deterministic safety, storage, auth, voice, and UI paths.
+        waitForService("agent", "http://127.0.0.1:3001/api/health", [200, 503]),
         waitForService("web", APP_URL),
     ]);
 }

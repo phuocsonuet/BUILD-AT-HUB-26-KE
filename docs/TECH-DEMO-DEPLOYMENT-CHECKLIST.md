@@ -1,5 +1,10 @@
 # Kề technical demo — public preview deployment checklist
 
+> **Archived for the current hackathon path.** Kề is being demonstrated
+> locally; deployment is not required. Use `npm run demo:local` and
+> [`docs/DEMO.md`](DEMO.md). Keep this checklist only as a future public-preview
+> reference.
+
 **Scope:** public preview only. This checklist does not authorize or prove a
 production deployment. Do not promote a preview to production until section 10
 is approved.

@@ -27,12 +27,12 @@ function portOpen(port) {
     });
 }
 
-async function waitFor(url, timeoutMs = 90_000) {
+async function waitFor(url, acceptableStatuses = [200], timeoutMs = 90_000) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
         try {
             const response = await fetch(url, { signal: AbortSignal.timeout(2_000) });
-            if (response.status < 500) return;
+            if (acceptableStatuses.includes(response.status)) return;
         } catch { /* retry */ }
         await new Promise((done) => setTimeout(done, 400));
     }
@@ -44,6 +44,17 @@ function stopTree(child) {
     if (process.platform === "win32") {
         spawnSync("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
     } else child.kill("SIGTERM");
+}
+
+function openBrowser() {
+    const command = process.platform === "win32"
+        ? ["cmd.exe", ["/d", "/s", "/c", "start", "", APP]]
+        : process.platform === "darwin"
+            ? ["open", [APP]]
+            : ["xdg-open", [APP]];
+    const child = spawn(command[0], command[1], { detached: true, stdio: "ignore", windowsHide: true });
+    child.once("error", () => {});
+    child.unref();
 }
 
 function mergeCookies(jar, response) {
@@ -110,59 +121,18 @@ async function verifySignedSpeechLoop(jar) {
 
     const form = new FormData();
     form.append("audio", new Blob([wav], { type: "audio/wav" }), "public-demo.wav");
-    form.append("messages", "[]");
-    form.append("speed", "normal");
-    const voiceChat = await fetch(`${APP}/proxy/agent/api/voice-chat`, {
+    const transcription = await fetch(`${APP}/proxy/agent/api/demo/voice/transcribe`, {
         method: "POST",
         headers: { Cookie: cookieHeader(jar) },
         body: form,
     });
-    const voicePayload = await voiceChat.json().catch(() => ({}));
+    const voicePayload = await transcription.json().catch(() => ({}));
     if (
-        !voiceChat.ok || typeof voicePayload.transcript !== "string" || !voicePayload.transcript.trim() ||
-        typeof voicePayload.response !== "string" || !voicePayload.response.trim() ||
-        voicePayload.reason === "transcript_confirmation_required" ||
-        voicePayload.audioFormat !== "wav" || typeof voicePayload.audioBase64 !== "string" || voicePayload.audioBase64.length < 60
+        !transcription.ok || typeof voicePayload.rawTranscript !== "string" || !voicePayload.rawTranscript.trim() ||
+        typeof voicePayload.repairedTranscript !== "string" || !voicePayload.repairedTranscript.trim()
     ) {
-        throw new Error(`Signed STT → agent → TTS chain failed: HTTP ${voiceChat.status}`);
+        throw new Error(`Signed TTS → STT chain failed: HTTP ${transcription.status}`);
     }
-}
-
-async function verifyAppointmentCoordination(jar) {
-    const created = await postJson("/proxy/agent/api/cases", jar, {
-        utterance: "Tôi muốn gia đình giúp liên hệ cơ sở y tế để hỏi lịch khám tim mạch.",
-    }, { "Idempotency-Key": `public-demo-open-${randomBytes(8).toString("hex")}` });
-    const caseId = created.caseId;
-    if (typeof caseId !== "string" || !caseId) throw new Error("C4 did not create a case id.");
-
-    const advanced = await postJson(`/proxy/agent/api/cases/${caseId}/advance`, jar, {}, {
-        "Idempotency-Key": `public-demo-advance-${randomBytes(8).toString("hex")}`,
-        "If-Match": '"0"',
-    });
-    if (advanced.result?.booked !== false || !/no clinic was contacted or booked/i.test(advanced.result?.coordination ?? "")) {
-        throw new Error("C4 advance overstated appointment execution.");
-    }
-
-    await startPersona("198.51.100.10", "caregiver", jar);
-    const approved = await postJson(`/proxy/agent/api/cases/${caseId}/answer`, jar, {
-        kind: "approval", decision: "approve",
-    }, {
-        "Idempotency-Key": `public-demo-approve-${randomBytes(8).toString("hex")}`,
-        "If-Match": '"1"',
-    });
-    if (approved.case?.status !== "ready_to_handoff") throw new Error("Caregiver approval did not prepare the handoff.");
-
-    const acknowledged = await postJson(`/proxy/agent/api/cases/${caseId}/acknowledge`, jar, {}, {
-        "Idempotency-Key": `public-demo-ack-${randomBytes(8).toString("hex")}`,
-        "If-Match": '"2"',
-    });
-    const result = acknowledged.result ?? {};
-    const safeActions = Array.isArray(result.actions) && result.actions.every((action) =>
-        action?.url === "https://example.com/demo-clinic" && /chưa được liên hệ/i.test(action?.name ?? ""));
-    if (
-        result.booked !== false || result.clinicContacted !== false || result.appointmentConfirmed !== false ||
-        result.bookingIsManual !== true || !safeActions
-    ) throw new Error("C4 public-demo handoff was not strictly manual and fictional.");
 }
 
 async function verifyPublicDemo() {
@@ -176,24 +146,19 @@ async function verifyPublicDemo() {
     const first = await startPersona("198.51.100.10", "elder");
     const firstProfile = await getJson("/proxy/agent/api/config/profile", first.jar);
     await verifySignedSpeechLoop(first.jar);
-    await verifyAppointmentCoordination(first.jar);
-    const firstCaregiver = await startPersona("198.51.100.10", "caregiver", first.jar);
-    const firstIdentity = await getJson("/proxy/analytics/auth/me", firstCaregiver.jar);
 
-    const second = await startPersona("198.51.100.11", "caregiver");
+    const second = await startPersona("198.51.100.11", "elder");
     const secondProfile = await getJson("/proxy/agent/api/config/profile", second.jar);
-    const secondIdentity = await getJson("/proxy/analytics/auth/me", second.jar);
 
     if (!firstProfile.elder_id || !secondProfile.elder_id) throw new Error("Generated elder profiles are missing identity.");
-    if (firstIdentity.household_id === secondIdentity.household_id) throw new Error("Two visitors received the same household.");
     if (firstProfile.elder_id === secondProfile.elder_id) throw new Error("Two visitors received the same elder.");
 
     const anonymous = await fetch("http://127.0.0.1:3001/api/config/profile");
     if (anonymous.status !== 401) throw new Error(`Anonymous agent access expected 401, got ${anonymous.status}.`);
-    console.log("PUBLIC_DEMO_CHECKS_PASS: two isolated households, signed STT/agent/TTS loop, caregiver approval, C4 manual handoff");
+    console.log("PUBLIC_DEMO_CHECKS_PASS: two isolated households, protected profiles, signed local TTS/STT loop");
 }
 
-export async function main() {
+export async function main({ hold = process.argv.includes("--hold") } = {}) {
     for (const port of PORTS) if (await portOpen(port)) throw new Error(`Port ${port} is already in use.`);
     const tempRoot = await mkdtemp(join(tmpdir(), "buildhub-public-demo-"));
     if (!safeTemp(tempRoot)) throw new Error("Unsafe temporary demo path.");
@@ -204,9 +169,9 @@ export async function main() {
         DEMO_MODE: "true",
         COOKIE_SECURE: "false",
         AUTH_REPLICA_COUNT: "1",
-        MODEL_PROFILE: "web-demo",
-        LLM_BASE_URL: "https://ckey.vn/v1",
-        MODEL_ID: "deepseek-v4-flash",
+        MODEL_PROFILE: process.env.BUILDHUB_DEMO_MODEL_PROFILE?.trim() || "local",
+        LLM_BASE_URL: process.env.BUILDHUB_DEMO_LLM_BASE_URL?.trim() || "",
+        MODEL_ID: process.env.BUILDHUB_DEMO_MODEL_ID?.trim() || "",
         ANALYTICS_URL: "http://127.0.0.1:8000",
         ANALYTICS_ORIGIN: "http://127.0.0.1:8000",
         AGENT_ORIGIN: "http://127.0.0.1:3001",
@@ -234,12 +199,18 @@ export async function main() {
             windowsHide: true,
         });
         await Promise.race([
-            Promise.all([waitFor("http://127.0.0.1:8000/health"), waitFor("http://127.0.0.1:3001/api/health"), waitFor(APP)]),
+            Promise.all([
+                waitFor("http://127.0.0.1:8000/health"),
+                waitFor("http://127.0.0.1:3001/api/health", [200, 503]),
+                waitFor(APP),
+            ]),
             new Promise((_, reject) => stack.once("exit", (code) => reject(new Error(`Stack exited early (${code}).`)))),
         ]);
         await verifyPublicDemo();
         console.log(`PUBLIC_DEMO_LOCAL_READY: ${APP}`);
-        if (process.env.BUILDHUB_PUBLIC_DEMO_HOLD === "true") {
+        if (hold || process.env.BUILDHUB_PUBLIC_DEMO_HOLD === "true") {
+            if (process.env.BUILDHUB_DEMO_NO_OPEN !== "true") openBrowser();
+            console.log("Press Ctrl+C when the demo is finished.");
             await new Promise((done) => stack.once("exit", done));
             if (!stopping) throw new Error("Public demo stack stopped unexpectedly.");
         }

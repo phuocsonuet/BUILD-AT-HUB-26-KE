@@ -42,14 +42,34 @@ test("local demo environment is isolated and cannot inherit production storage",
     assert.equal(env.COOKIE_SECURE, "false");
     assert.equal(env.PAIRING_REUSE_FOR_DEMO, "true");
     assert.equal(env.HOUSEHOLD_ID, "demo-household");
-    assert.equal(env.MODEL_PROFILE, "web-demo");
-    assert.equal(env.LLM_BASE_URL, "https://ckey.vn/v1");
-    assert.equal(env.MODEL_ID, "deepseek-v4-flash");
+    assert.equal(env.MODEL_PROFILE, "local");
+    assert.equal(env.LLM_BASE_URL, "");
+    assert.equal(env.MODEL_ID, "");
     assert.equal(env.OPENAI_API_KEY, "preserved");
     assert.equal(env.MONGODB_CONNECTION_STRING, undefined);
     assert.equal(env.VERCEL, undefined);
     assert.equal(env.XYZ_AGENT_DATA_DIR, paths.agentData);
     assert.equal(env.XYZ_DATA_DIR, paths.analyticsData);
+});
+
+test("local demo model settings require an explicit override", () => {
+    const env = buildDemoEnvironment({
+        BUILDHUB_DEMO_MODEL_PROFILE: "web-demo",
+        BUILDHUB_DEMO_LLM_BASE_URL: "https://example.test/v1",
+        BUILDHUB_DEMO_MODEL_ID: "demo-model",
+    }, {
+        agentData: join("C:\\Temp", "buildhub-local-demo-test", "agent"),
+        analyticsData: join("C:\\Temp", "buildhub-local-demo-test", "analytics"),
+    }, {
+        email: "demo-caregiver@example.com",
+        password: "Demo-password-123!",
+        pairingCode: "pairing-code-123456",
+        sessionSecret: "s".repeat(64),
+    }, "scrypt$salt$digest");
+
+    assert.equal(env.MODEL_PROFILE, "web-demo");
+    assert.equal(env.LLM_BASE_URL, "https://example.test/v1");
+    assert.equal(env.MODEL_ID, "demo-model");
 });
 
 test("cleanup guard accepts only paths below the OS temporary directory", () => {
