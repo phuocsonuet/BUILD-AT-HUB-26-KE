@@ -11,13 +11,12 @@
     {
       "id": "external-vietnam-older-adults-2021",
       "claim_class": "external_fact",
-      "statement": "The landing page cites an external estimate of 12.6 million people in Vietnam aged 60 years or older in 2021.",
+      "statement": "The evidence catalog records an external estimate of 12.6 million people in Vietnam aged 60 years or older in 2021.",
       "verification_status": "unverified",
       "unverified_reason": "The repository freezes the citation metadata, not a reviewed primary-source artifact. Verify the source publication and access date before using this claim in a submission.",
       "dataset_ids": ["external-source-catalog-v1"],
       "run_ids": ["external-source-catalog-freeze-2026-08-03"],
       "evidence_paths": [
-        "frontend/src/content/landing.tsx",
         "evidence/artifacts/external-source-catalog.json"
       ],
       "metric": {
@@ -37,14 +36,14 @@
     {
       "id": "synthetic-demo-household-and-readings",
       "claim_class": "synthetic_demo",
-      "statement": "The seeded household, health readings, transcript, and dashboard fallback values are synthetic demo data and must remain labelled as such.",
+      "statement": "The seeded and per-browser public-demo households are synthetic demo data and must remain labelled as such.",
       "verification_status": "synthetic",
       "unverified_reason": null,
       "dataset_ids": ["synthetic-demo-fixtures-v1"],
       "run_ids": ["synthetic-demo-inventory-2026-08-03"],
       "evidence_paths": [
         "backend/vercel-agent/src/seed.ts",
-        "frontend/src/lib/demo.ts",
+        "backend/vercel-agent/src/publicDemo.ts",
         "evidence/artifacts/synthetic-demo-inventory.json"
       ],
       "metric": null,

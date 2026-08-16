@@ -10,7 +10,6 @@ import {
     publicDemoEnabled,
     readDemoVisitor,
     SESSION_COOKIE,
-    type DemoRole,
 } from "@/lib/demo-session";
 
 export const runtime = "nodejs";
@@ -22,11 +21,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "cross_origin_demo_start_denied" }, { status: 403 });
     }
 
-    let requestedRole: DemoRole = "elder";
     try {
         const body = await request.json();
-        if (body?.role === "caregiver") requestedRole = "caregiver";
-        else if (body?.role !== undefined && body.role !== "elder") {
+        if (body?.role !== undefined && body.role !== "elder") {
             return NextResponse.json({ error: "invalid_role" }, { status: 400 });
         }
     } catch {
@@ -36,13 +33,14 @@ export async function POST(request: NextRequest) {
     try {
         const existing = readDemoVisitor(request.cookies.get(DEMO_VISITOR_COOKIE)?.value);
         const visitor = existing ?? newDemoVisitor(clientIpHash(request));
-        const session = issueRoleSession(visitor, requestedRole);
+        const session = issueRoleSession(visitor, "elder");
         const agentOrigin = process.env.AGENT_ORIGIN || "http://localhost:3001";
         const upstream = await fetch(`${agentOrigin.replace(/\/$/, "")}/api/demo/bootstrap`, {
             method: "POST",
             headers: { Authorization: `Bearer ${session}`, "Content-Type": "application/json" },
             body: "{}",
             cache: "no-store",
+            signal: AbortSignal.timeout(15_000),
         });
         const payload = await upstream.json().catch(() => ({ error: "demo_unavailable" }));
         if (!upstream.ok) {
@@ -54,9 +52,8 @@ export async function POST(request: NextRequest) {
 
         const response = NextResponse.json({
             ok: true,
-            role: requestedRole,
+            role: "elder",
             elderName: payload.elderName,
-            caregiverName: payload.caregiverName,
             expiresAt: visitor.exp,
         });
         const secure = process.env.NODE_ENV === "production";

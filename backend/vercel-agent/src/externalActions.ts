@@ -69,7 +69,7 @@ export function externalActionAdapter<Input>(provider: ExternalActionProvider<In
             const result = await provider.execute(prepared);
             if (result.provider !== provider.id) throw new Error("Provider returned the wrong identity.");
             if (result.state === "failed") {
-                return { task: await failTask(taskId, result.error), result };
+                return { task: await failTask(taskId, result.error, result), result };
             }
             const task = await recordExternalWait(taskId, before.steps[before.currentStep].stepId, result, result.state);
             return { task, result };
@@ -84,7 +84,7 @@ export function externalActionAdapter<Input>(provider: ExternalActionProvider<In
                 return { task: before, result: observation };
             }
             if (observation.state === "failed") {
-                return { task: await failTask(taskId, observation.error), result: observation };
+                return { task: await failTask(taskId, observation.error, observation), result: observation };
             }
             if (!Object.keys(observation.evidence).length) throw new Error("External completion evidence is required.");
             const step = before.steps[before.currentStep];

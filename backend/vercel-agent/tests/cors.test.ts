@@ -67,9 +67,19 @@ test("C3 mutation preflight permits idempotency and version headers", async () =
 
 test("health distinguishes a selected test profile from a reachable model", async () => {
     const res = await fetch(`${baseUrl}/api/health`);
-    const body = await res.json() as { status: string; checks: { llm: boolean }; llm: { profile: string; configured: boolean } };
+    const body = await res.json() as {
+        status: string;
+        checks: { configuration: boolean; llm: boolean; storage: boolean };
+        configurationIssues: string[];
+        llm: { profile: string; configured: boolean };
+    };
     assert.equal(res.status, 503);
     assert.equal(body.status, "degraded");
     assert.equal(body.checks.llm, false);
+    assert.equal(body.checks.configuration, false);
+    assert.equal(body.checks.storage, false);
+    assert.ok(body.configurationIssues.includes("vercel_requires_mongodb"));
+    assert.ok(body.configurationIssues.includes("vercel_requires_https_analytics_url"));
+    assert.ok(body.configurationIssues.includes("invalid_allowed_origins"));
     assert.deepEqual(body.llm, { profile: "test", configured: false });
 });

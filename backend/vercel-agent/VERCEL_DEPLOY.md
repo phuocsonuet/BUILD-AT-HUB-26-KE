@@ -19,19 +19,21 @@ Confirm these in the platform project; do not assume any particular current valu
 
 ## Runtime shape
 
-`vercel.json` declares exactly one function:
+`vercel.json` configures the two filesystem functions that route the Express app:
 
 ```json
-{ "version": 2, "functions": { "src/index.ts": { "maxDuration": 120 } } }
+{ "functions": { "api/**/*.ts": { "maxDuration": 120 } } }
 ```
 
-Express is the default export of `src/index.ts` (line 1365), so the whole app — every route, including `/api/health`, `/api/voice-chat`, and `/api/tools/run` — runs as that single function with a 120-second ceiling.
-
-> An earlier revision described `api/tools/run.ts` as "a separate serverless function with a long timeout." **That file does not exist, and there is no `api/` directory.** The tool runner is a route on this same app (`src/index.ts:63`), and the long timeout is the one `maxDuration` above. A stale comment in `src/toolRunner.ts:2` still refers to the nonexistent file; correcting it is code work and out of scope here.
+`api/index.ts` handles `/api`; `api/[...path].ts` handles nested paths such as
+`/api/health`, and both export the same Express app from `src/index.ts`. Vercel
+serves files under `api/` as functions, so no catch-all rewrite is required.
+Every Express route, including `/api/health`, `/api/voice-chat`, and
+`/api/tools/run`, has the same 120-second ceiling.
 
 ## Remote tools (optional)
 
-Setting `TOOLS_SERVERLESS_URL` makes the main handler forward each tool call to `POST /api/tools/run` on that host instead of executing in-process. Because the route lives on this same app, the usual configuration points the variable at this deployment's own URL.
+Setting `TOOLS_SERVERLESS_URL` makes the main handler forward each tool call to `POST /api/tools/run` on that host instead of executing in-process. Because the route lives on this same Express app, the usual configuration points the variable at this deployment's own URL. Leave both `TOOLS_SERVERLESS_URL` and `TOOLS_INTERNAL_SECRET` unset for the public preview unless this extra hop is specifically needed.
 
 Security boundary, enforced in code:
 

@@ -165,6 +165,24 @@ export async function playBase64(base64: string, format = "wav"): Promise<void> 
     });
 }
 
+export async function playAudioBlob(blob: Blob): Promise<boolean> {
+    await stopPlayback();
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    currentAudio = audio;
+
+    return new Promise<boolean>((resolve) => {
+        const done = (played: boolean) => {
+            if (currentAudio === audio) currentAudio = null;
+            URL.revokeObjectURL(url);
+            resolve(played);
+        };
+        audio.onended = () => done(true);
+        audio.onerror = () => done(false);
+        audio.play().catch(() => done(false));
+    });
+}
+
 export async function stopPlayback(): Promise<void> {
     if (!currentAudio) return;
     const audio = currentAudio;

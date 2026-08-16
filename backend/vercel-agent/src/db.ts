@@ -17,6 +17,7 @@ import { dataDir, fileDb } from "./fileDb.js";
 
 let client: MongoClient | null = null;
 let db: Db | null = null;
+let dbPromise: Promise<Db> | null = null;
 let announced = false;
 
 /** True when a real MongoDB connection string is configured. */
@@ -38,16 +39,26 @@ export async function getDb(): Promise<Db> {
         return fileDb as unknown as Db;
     }
 
-    client = new MongoClient(uri, {
-        serverApi: { version: ServerApiVersion.v1, strict: true, deprecationErrors: true },
+    dbPromise ??= (async () => {
+        const nextClient = new MongoClient(uri, {
+            serverApi: { version: ServerApiVersion.v1, strict: true, deprecationErrors: true },
+        });
+        try {
+            await nextClient.connect();
+            await nextClient.db("admin").command({ ping: 1 });
+        } catch (error) {
+            await nextClient.close().catch(() => {});
+            throw error;
+        }
+        client = nextClient;
+        db = nextClient.db(process.env.MONGODB_DB_NAME ?? "xyz");
+        console.log("  Storage: MongoDB");
+        return db;
+    })().catch((error) => {
+        dbPromise = null;
+        throw error;
     });
-
-    await client.connect();
-    await client.db("admin").command({ ping: 1 });
-    console.log("  Storage: MongoDB");
-
-    db = client.db(process.env.MONGODB_DB_NAME ?? "xyz");
-    return db;
+    return dbPromise;
 }
 
 export async function closeDb(): Promise<void> {
@@ -55,5 +66,6 @@ export async function closeDb(): Promise<void> {
         await client.close();
         client = null;
         db = null;
+        dbPromise = null;
     }
 }

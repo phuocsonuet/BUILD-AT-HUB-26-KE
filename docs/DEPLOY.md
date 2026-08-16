@@ -37,7 +37,10 @@ The web app proxies both backends under its own domain (`/proxy/agent`, `/proxy/
 
 Host `backend/` on a persistent container — Render, Railway, Fly.io, or a VPS. `uv sync --extra vieneu` needs roughly 2GB disk and 1GB RAM. `npm run setup:analytics:light` (piper, ~140MB) fits a smaller instance.
 
-`render.yaml` in the repository root is a working blueprint for this service. Note its own caveat: the free plan has no persistent disk, so it runs piper and **pairing state resets on restart — a consumed code becomes reusable after a redeploy.** Use a paid plan with a mounted disk when single-use pairing must be durable.
+`render.yaml` in the repository root is the public-preview blueprint for this
+service. It uses Piper on a starter instance and mounts a persistent disk at
+`/var/ke` for analytics, consent, and authentication state. Keep it at one
+replica because the disk and in-process authentication limiter are single-host.
 
 Two correctness properties follow from a long-lived container:
 

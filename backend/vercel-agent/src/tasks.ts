@@ -29,6 +29,7 @@ export interface TaskStep {
     stepId: string;
     name: string;
     status: TaskStepStatus;
+    dependsOn?: string[];
     input?: unknown;
     output?: unknown;
     error?: string;
@@ -39,6 +40,10 @@ export interface TaskStep {
 
 export interface Task {
     taskId: string;
+    revision: number;
+    supersedesTaskId?: string;
+    invalidatedStepIds?: string[];
+    preservedContextKeys?: string[];
     goal: string;
     status: TaskStatus;
     context: TaskContext;
@@ -56,6 +61,7 @@ export interface Task {
 export interface NewTaskStep {
     stepId?: string;
     name: string;
+    dependsOn?: string[];
     input?: unknown;
 }
 
@@ -65,6 +71,7 @@ const stepSchema = z.object({
     stepId: bounded(120),
     name: bounded(240),
     status: z.enum(["pending", "executing", "waiting_external", "completed", "stale", "failed"]),
+    dependsOn: z.array(bounded(120)).max(50).optional(),
     input: z.unknown().optional(),
     output: z.unknown().optional(),
     error: bounded(500).optional(),
@@ -74,6 +81,10 @@ const stepSchema = z.object({
 }).strict();
 const taskSchema = z.object({
     taskId: z.string().uuid(),
+    revision: z.number().int().positive().safe().default(1),
+    supersedesTaskId: z.string().uuid().optional(),
+    invalidatedStepIds: z.array(bounded(120)).max(50).optional(),
+    preservedContextKeys: z.array(bounded(120)).max(50).optional(),
     goal: bounded(1200),
     status: z.enum(TASK_STATUSES),
     context: z.record(z.unknown()),
@@ -90,6 +101,7 @@ const taskSchema = z.object({
 const newStepSchema = z.object({
     stepId: bounded(120).optional(),
     name: bounded(240),
+    dependsOn: z.array(bounded(120)).max(50).optional(),
     input: z.unknown().optional(),
 }).strict();
 
@@ -139,6 +151,10 @@ export async function createTask(input: {
     goal: string;
     context?: TaskContext;
     steps?: NewTaskStep[];
+    revision?: number;
+    supersedesTaskId?: string;
+    invalidatedStepIds?: string[];
+    preservedContextKeys?: string[];
 }): Promise<Task> {
     const goal = bounded(1200).parse(input.goal);
     const seeds = z.array(newStepSchema).max(50).parse(input.steps ?? []);
@@ -151,12 +167,17 @@ export async function createTask(input: {
             stepId,
             name: seed.name,
             status: "pending",
+            ...(seed.dependsOn ? { dependsOn: seed.dependsOn } : {}),
             ...(seed.input !== undefined ? { input: seed.input } : {}),
         };
     });
     const createdAt = now();
     const task = taskSchema.parse({
         taskId: randomUUID(),
+        revision: input.revision ?? 1,
+        ...(input.supersedesTaskId ? { supersedesTaskId: input.supersedesTaskId } : {}),
+        ...(input.invalidatedStepIds ? { invalidatedStepIds: input.invalidatedStepIds } : {}),
+        ...(input.preservedContextKeys ? { preservedContextKeys: input.preservedContextKeys } : {}),
         goal,
         status: "understanding",
         context: input.context ?? {},
@@ -181,6 +202,17 @@ export async function getActiveTask(): Promise<Task | null> {
         status: { $in: ["understanding", "needs_clarification", "ready", "executing", "waiting_external", "needs_human"] },
     }).sort({ updatedAt: -1 }).limit(1).toArray();
     return found[0] ? cleanTask(found[0]) : null;
+}
+
+/** Most recently changed task, including terminal history, for successor planning and read-only projection. */
+export async function getLatestTask(): Promise<Task | null> {
+    const found = await (await getScopedDb()).collection(TASKS).find({}).sort({ updatedAt: -1 }).limit(1).toArray();
+    return found[0] ? cleanTask(found[0]) : null;
+}
+
+export async function getTaskByPendingActionId(actionId: string): Promise<Task | null> {
+    const found = await (await getScopedDb()).collection(TASKS).find({}).sort({ updatedAt: -1 }).toArray();
+    return found.map(cleanTask).find((task) => task.context.pendingActionId === actionId) ?? null;
 }
 
 async function requireTask(taskId: string): Promise<Task> {
@@ -224,6 +256,30 @@ export async function ensureTaskStep(taskId: string, step: NewTaskStep): Promise
         stepId,
         name: seed.name,
         status: "pending",
+        ...(seed.dependsOn ? { dependsOn: seed.dependsOn } : {}),
+        ...(seed.input !== undefined ? { input: seed.input } : {}),
+    });
+    next.currentStep = next.steps.length - 1;
+    return save(previous, next);
+}
+
+/** Preserve the invalidated pending step for audit, then append its replanned replacement. */
+export async function replacePendingTaskStep(taskId: string, step: NewTaskStep): Promise<Task> {
+    const previous = await requireTask(taskId);
+    active(previous);
+    const current = previous.steps[previous.currentStep];
+    if (!current || current.status !== "pending") {
+        throw new InvalidTaskTransitionError("Only the current pending step can be replanned.");
+    }
+    const seed = newStepSchema.parse(step);
+    const next = clone(previous);
+    next.steps[next.currentStep] = { ...next.steps[next.currentStep], status: "stale", staleAt: now() };
+    const stepId = seed.stepId ?? `step-${next.steps.length + 1}`;
+    next.steps.push({
+        stepId,
+        name: seed.name,
+        status: "pending",
+        ...(seed.dependsOn ? { dependsOn: seed.dependsOn } : {}),
         ...(seed.input !== undefined ? { input: seed.input } : {}),
     });
     next.currentStep = next.steps.length - 1;
@@ -460,7 +516,7 @@ export async function completeTask(taskId: string, result?: unknown): Promise<Ta
     return save(previous, next);
 }
 
-export async function failTask(taskId: string, error: string): Promise<Task> {
+export async function failTask(taskId: string, error: string, output?: unknown): Promise<Task> {
     const previous = await requireTask(taskId);
     active(previous);
     const next = clone(previous);
@@ -470,6 +526,7 @@ export async function failTask(taskId: string, error: string): Promise<Task> {
     if (current && current.status !== "completed") {
         current.status = "failed";
         current.error = next.error;
+        if (output !== undefined) current.output = output;
     }
     return save(previous, next);
 }
